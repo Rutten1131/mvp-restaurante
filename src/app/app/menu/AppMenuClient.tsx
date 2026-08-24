@@ -213,10 +213,11 @@ export default function AppMenuClient({
     }
 
     const payload = {
-      clienteNombre,
-      clienteTelefono,
-      mesa: modalidad === "mesa" ? (mesaNum ? Number(mesaNum) || undefined : undefined) : undefined,
-      tipoPedido: modalidad === "delivery" ? "delivery" : modalidad === "llevar" ? "para_llevar" : "en_mesa",
+      modalidad,
+      nombreCliente: clienteNombre,
+      telefonoCliente: clienteTelefono,
+      mesa: modalidad === "mesa" ? (mesaNum ? String(mesaNum) : undefined) : undefined,
+      direccion: modalidad === "delivery" ? direccion : undefined,
       metodoPago,
       notas: notasArray.join(" | ") || undefined,
       items: itemsCarrito.map((it) => {
