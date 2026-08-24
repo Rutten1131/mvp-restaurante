@@ -48,22 +48,20 @@ export default async function AdminCocinaPage() {
     }));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 bg-zinc-50 text-zinc-900">
       {/* Header Cocina / Horno */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#141210] border border-[#c62828]/40 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#c62828]/10 rounded-full blur-3xl pointer-events-none" />
-
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border-2 border-red-100 rounded-3xl p-6 sm:p-7 shadow-xl relative overflow-hidden">
         <div className="space-y-1 relative z-10">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
-            <span className="text-[11px] uppercase tracking-widest text-[#e53935] font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#e4002b] animate-ping" />
+            <span className="text-[11px] uppercase tracking-widest text-[#e4002b] font-black">
               Horno de Leña & Cocina
             </span>
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f0e8] flex items-center gap-3">
-            <IconChefHat className="w-7 h-7 text-[#c9a84c]" /> Pantalla de Preparación
+          <h1 className="font-serif text-2xl sm:text-3xl font-black text-zinc-950 flex items-center gap-3">
+            <IconChefHat className="w-7 h-7 text-[#e4002b]" /> Pantalla de Preparación
           </h1>
-          <p className="text-xs text-[#8a8078]">
+          <p className="text-xs text-zinc-600 font-medium">
             Al marcar "Listo y Entregar" la comanda se despacha y se descuentan automáticamente los insumos del stock.
           </p>
         </div>
@@ -73,7 +71,7 @@ export default async function AdminCocinaPage() {
         </div>
       </div>
 
-      {/* Componente de Pestañas (En Preparación vs Despachadas Recientes) */}
+      {/* Componente de Pestañas */}
       <CocinaClient
         pedidosCocina={pedidosCocina}
         pedidosDespachados={pedidosDespachados}

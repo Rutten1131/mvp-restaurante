@@ -67,7 +67,7 @@ export default function FacturasClient({
   const [razonSocial, setRazonSocial] = useState("CONSUMIDOR FINAL");
   const [email, setEmail] = useState("");
   const [direccion, setDireccion] = useState("Loja, Ecuador");
-  const [formaPago, setFormaPago] = useState("01"); // 01 = Efectivo, 19 = Tarjeta, 20 = Transferencia / Deuna
+  const [formaPago, setFormaPago] = useState("01");
 
   // Visualizador de comprobante emitido
   const [ticketActivo, setTicketActivo] = useState<{
@@ -85,7 +85,6 @@ export default function FacturasClient({
 
   const [isPending, startTransition] = useTransition();
 
-  // Abrir modal con comanda
   const iniciarFacturacion = (p: PedidoParaFacturar) => {
     setPedidoSeleccionado(p);
     if (p.clienteNombre) {
@@ -111,13 +110,10 @@ export default function FacturasClient({
     }
   };
 
-  // Cálculos tributarios oficiales (IVA 15% desglose)
   const totalNumerico = pedidoSeleccionado ? Number(pedidoSeleccionado.total) : 0;
-  // El precio de la carta ya incluye IVA 15% (práctica estándar en restaurantes de Ecuador)
   const subtotal15 = Number((totalNumerico / 1.15).toFixed(2));
   const iva15 = Number((totalNumerico - subtotal15).toFixed(2));
 
-  // Generar Clave de Acceso SRI simulada para el preview
   const secuencialSimulado = facturas.length + 1;
   const { claveAcceso, fechaFormato, secuencialFormato } = generarClaveAccesoSRI({
     fechaEmision: new Date(),
@@ -142,7 +138,6 @@ export default function FacturasClient({
     startTransition(async () => {
       await emitirFacturaAction(fd);
 
-      // Preparar ticket para imprimir
       setTicketActivo({
         claveAcceso,
         secuencial: secuencialFormato,
@@ -219,25 +214,25 @@ export default function FacturasClient({
   return (
     <div className="space-y-8">
       {/* ── SECCIÓN 1: COMANDAS DISPONIBLES PARA FACTURAR / COBRAR ────────── */}
-      <div className="bg-[#141210] border border-[#c9a84c]/30 rounded-3xl p-6 sm:p-7 shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+      <div className="bg-white border-2 border-red-100 rounded-3xl p-6 sm:p-7 shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3">
           <div>
-            <h2 className="font-serif text-xl font-bold text-[#f5f0e8] flex items-center gap-2">
-              <span className="text-[#c9a84c]">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+            <h2 className="font-serif text-xl font-black text-zinc-950 flex items-center gap-2">
+              <span className="text-[#e4002b]">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" stroke="none" />
                 </svg>
               </span>
               <span>Caja Rápida · Comandas Listas para Facturar ({pedidosDisponibles.length})</span>
             </h2>
-            <p className="text-xs text-[#8a8078] mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5 font-medium">
               Selecciona una orden entregada para generar su comprobante de venta o factura con desglose de IVA (15%).
             </p>
           </div>
         </div>
 
         {pedidosDisponibles.length === 0 ? (
-          <div className="text-center py-8 text-xs text-[#8a8078]">
+          <div className="text-center py-8 text-xs text-zinc-500 font-medium">
             No hay comandas pendientes de facturar. Las nuevas órdenes entregadas aparecerán aquí.
           </div>
         ) : (
@@ -245,23 +240,23 @@ export default function FacturasClient({
             {pedidosDisponibles.map((p) => (
               <div
                 key={p.id}
-                className="bg-[#0a0908] border border-white/[0.08] hover:border-[#c9a84c]/50 p-4 rounded-2xl space-y-3 transition-all shadow-md flex flex-col justify-between"
+                className="bg-zinc-50 border-2 border-zinc-200 hover:border-[#e4002b] p-4 rounded-2xl space-y-3 transition-all shadow-sm flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-mono text-sm font-bold text-[#c9a84c]">
+                    <span className="font-mono text-sm font-black text-[#e4002b]">
                       Comanda #{p.id}
                     </span>
-                    <span className="text-[11px] font-bold text-white bg-white/[0.08] px-2.5 py-0.5 rounded-lg">
+                    <span className="text-[11px] font-bold text-zinc-900 bg-white border border-zinc-200 px-2.5 py-0.5 rounded-lg shadow-sm">
                       {formatMesa(p.mesa)}
                     </span>
                   </div>
 
-                  <div className="text-xs text-[#8a8078] space-y-1 border-t border-b border-white/5 py-2 my-2">
+                  <div className="text-xs text-zinc-600 space-y-1 border-t border-b border-zinc-200 py-2 my-2 font-medium">
                     {p.items.map((it) => (
                       <div key={it.id} className="flex justify-between">
                         <span>{it.cantidad}x {it.platoNombre}</span>
-                        <span className="font-mono">${(Number(it.precioUnitario) * it.cantidad).toFixed(2)}</span>
+                        <span className="font-mono font-bold">${(Number(it.precioUnitario) * it.cantidad).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
@@ -269,15 +264,15 @@ export default function FacturasClient({
 
                 <div className="flex items-center justify-between pt-1">
                   <div>
-                    <span className="text-[10px] text-[#8a8078] block uppercase">Total a Cobrar</span>
-                    <span className="font-serif font-bold text-base text-[#f5f0e8]">
+                    <span className="text-[10px] text-zinc-500 block uppercase font-bold">Total a Cobrar</span>
+                    <span className="font-serif font-black text-base text-zinc-950">
                       ${Number(p.total).toFixed(2)}
                     </span>
                   </div>
 
                   <button
                     onClick={() => iniciarFacturacion(p)}
-                    className="px-3.5 py-2 bg-[#c9a84c] hover:brightness-110 text-[#0a0908] text-xs font-bold rounded-xl transition-all uppercase tracking-wider shadow-md shadow-[#c9a84c]/20 flex items-center gap-1.5"
+                    className="px-4 py-2 bg-[#e4002b] hover:bg-[#c70024] text-white text-xs font-black rounded-xl transition-all uppercase tracking-wider shadow-md flex items-center gap-1.5"
                   >
                     <span>Facturar</span>
                   </button>
@@ -289,32 +284,32 @@ export default function FacturasClient({
       </div>
 
       {/* ── SECCIÓN 2: HISTORIAL DE COMPROBANTES EMITIDOS ──────────────────── */}
-      <div className="bg-[#141210] border border-white/[0.06] rounded-3xl p-6 sm:p-7 space-y-5 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
+      <div className="bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-7 space-y-5 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
           <div>
-            <h2 className="font-serif text-xl font-bold text-[#f5f0e8] flex items-center gap-2">
-              <span className="text-[#c9a84c]">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+            <h2 className="font-serif text-xl font-black text-zinc-950 flex items-center gap-2">
+              <span className="text-[#e4002b]">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
                 </svg>
               </span>
               <span>Registro de Facturas & Comprobantes ({facturas.length})</span>
             </h2>
-            <p className="text-xs text-[#8a8078] mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5 font-medium">
               Historial de comprobantes emitidos con desglose de IVA 15% y formato oficial SRI.
             </p>
           </div>
         </div>
 
         {facturas.length === 0 ? (
-          <div className="text-center py-12 text-[#8a8078] text-xs">
+          <div className="text-center py-12 text-zinc-500 text-xs font-medium">
             No hay facturas emitidas todavía. Emite una comanda arriba para ver el comprobante.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-white/[0.06] text-[#8a8078] uppercase text-[10px] tracking-wider">
+                <tr className="border-b border-zinc-200 text-zinc-500 uppercase text-[10px] tracking-wider font-black">
                   <th className="pb-3 px-2">Factura / Secuencial</th>
                   <th className="pb-3 px-2">Comanda</th>
                   <th className="pb-3 px-2">Cliente / Razón Social</th>
@@ -325,29 +320,29 @@ export default function FacturasClient({
                   <th className="pb-3 px-2 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody className="divide-y divide-zinc-100 font-medium">
                 {facturas.map((f) => (
-                  <tr key={f.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3 px-2 font-mono text-[#c9a84c] font-bold">
+                  <tr key={f.id} className="hover:bg-zinc-50 transition-colors">
+                    <td className="py-3 px-2 font-mono text-[#e4002b] font-black">
                       001-001-{String(f.id).padStart(9, "0")}
                     </td>
-                    <td className="py-3 px-2 text-[#8a8078]">
+                    <td className="py-3 px-2 text-zinc-600">
                       #{f.pedidoId} {f.pedidoMesa ? `(${formatMesa(f.pedidoMesa)})` : ""}
                     </td>
-                    <td className="py-3 px-2 font-semibold text-[#f5f0e8]">
+                    <td className="py-3 px-2 font-bold text-zinc-900">
                       {f.clienteNombre || "Consumidor Final"}
                     </td>
-                    <td className="py-3 px-2 font-mono text-[#8a8078]">
+                    <td className="py-3 px-2 font-mono text-zinc-600">
                       ${Number(f.subtotal).toFixed(2)}
                     </td>
-                    <td className="py-3 px-2 font-mono text-[#8a8078]">
+                    <td className="py-3 px-2 font-mono text-zinc-600">
                       ${Number(f.iva).toFixed(2)}
                     </td>
-                    <td className="py-3 px-2 font-serif font-bold text-sm text-[#f5f0e8]">
+                    <td className="py-3 px-2 font-serif font-black text-sm text-zinc-950">
                       ${Number(f.total).toFixed(2)}
                     </td>
                     <td className="py-3 px-2">
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#2e7d32]/20 text-[#2e7d32] border border-[#2e7d32]/30">
+                      <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                         {f.estado === "simulada" ? "Simulada / POS" : f.estado}
                       </span>
                     </td>
@@ -379,13 +374,13 @@ export default function FacturasClient({
                               total: Number(f.total),
                             });
                           }}
-                          className="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white rounded-lg text-[11px] font-medium transition-all"
+                          className="px-2.5 py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-lg text-[11px] font-bold transition-all border border-zinc-200"
                         >
                           🖨️ Ticket
                         </button>
                         <button
                           onClick={() => descargarXML(f)}
-                          className="px-2.5 py-1 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 border border-blue-500/30 rounded-lg text-[11px] font-medium transition-all"
+                          className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-[11px] font-bold transition-all"
                         >
                           📄 XML
                         </button>
@@ -401,32 +396,32 @@ export default function FacturasClient({
 
       {/* ── MODAL: EMITIR FACTURA DE COMANDA ───────────────────────────────── */}
       {modalOpen && pedidoSeleccionado && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141210] border border-white/10 rounded-3xl p-6 max-w-lg w-full space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border-2 border-zinc-100 rounded-3xl p-6 max-w-lg w-full space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div>
-                <h3 className="font-serif text-xl font-bold text-[#f5f0e8]">
+                <h3 className="font-serif text-xl font-black text-zinc-950">
                   Emitir Comprobante de Venta
                 </h3>
-                <p className="text-xs text-[#8a8078]">Comanda #{pedidoSeleccionado.id} · {formatMesa(pedidoSeleccionado.mesa)}</p>
+                <p className="text-xs text-zinc-500 font-medium">Comanda #{pedidoSeleccionado.id} · {formatMesa(pedidoSeleccionado.mesa)}</p>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="text-white/40 hover:text-white text-xl p-1"
+                className="text-zinc-400 hover:text-zinc-800 text-xl p-1"
               >
                 ✕
               </button>
             </div>
 
             {/* Selector Consumidor Final vs Con Datos */}
-            <div className="grid grid-cols-2 gap-2 p-1 bg-black/40 rounded-2xl border border-white/5">
+            <div className="grid grid-cols-2 gap-2 p-1 bg-zinc-100 rounded-2xl border border-zinc-200">
               <button
                 type="button"
                 onClick={() => handleTipoClienteChange("consumidor_final")}
-                className={`py-2 text-xs font-bold rounded-xl transition-all ${
+                className={`py-2 text-xs font-black rounded-xl transition-all ${
                   tipoCliente === "consumidor_final"
-                    ? "bg-[#c9a84c] text-[#0a0908] shadow-md"
-                    : "text-white/60 hover:text-white"
+                    ? "bg-[#e4002b] text-white shadow-md"
+                    : "text-zinc-600 hover:text-zinc-950"
                 }`}
               >
                 👤 Consumidor Final
@@ -434,10 +429,10 @@ export default function FacturasClient({
               <button
                 type="button"
                 onClick={() => handleTipoClienteChange("con_datos")}
-                className={`py-2 text-xs font-bold rounded-xl transition-all ${
+                className={`py-2 text-xs font-black rounded-xl transition-all ${
                   tipoCliente === "con_datos"
-                    ? "bg-[#c9a84c] text-[#0a0908] shadow-md"
-                    : "text-white/60 hover:text-white"
+                    ? "bg-[#e4002b] text-white shadow-md"
+                    : "text-zinc-600 hover:text-zinc-950"
                 }`}
               >
                 🏢 Con Datos (RUC / Cédula)
@@ -446,9 +441,9 @@ export default function FacturasClient({
 
             {/* Formulario según tipo */}
             {tipoCliente === "con_datos" && (
-              <div className="space-y-3 text-xs">
+              <div className="space-y-3 text-xs font-semibold">
                 <div>
-                  <label className="block text-[10px] uppercase font-bold text-[#c9a84c] mb-1">
+                  <label className="block text-[10px] uppercase font-black text-[#e4002b] mb-1">
                     Cédula o RUC (10 o 13 dígitos) *
                   </label>
                   <input
@@ -456,11 +451,11 @@ export default function FacturasClient({
                     value={identificacion}
                     onChange={(e) => setIdentificacion(e.target.value)}
                     placeholder="Ej. 1104567890 o 1104567890001"
-                    className="w-full bg-[#0a0908] border border-white/10 rounded-xl px-3.5 py-2.5 text-white focus:border-[#c9a84c] focus:outline-none"
+                    className="w-full bg-zinc-50 border-2 border-zinc-200 rounded-xl px-3.5 py-2.5 text-zinc-900 focus:border-[#e4002b] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase font-bold text-[#c9a84c] mb-1">
+                  <label className="block text-[10px] uppercase font-black text-[#e4002b] mb-1">
                     Razón Social / Nombre Completo *
                   </label>
                   <input
@@ -468,12 +463,12 @@ export default function FacturasClient({
                     value={razonSocial}
                     onChange={(e) => setRazonSocial(e.target.value)}
                     placeholder="Ej. Juan Pérez"
-                    className="w-full bg-[#0a0908] border border-white/10 rounded-xl px-3.5 py-2.5 text-white focus:border-[#c9a84c] focus:outline-none"
+                    className="w-full bg-zinc-50 border-2 border-zinc-200 rounded-xl px-3.5 py-2.5 text-zinc-900 focus:border-[#e4002b] focus:outline-none"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] uppercase font-bold text-[#c9a84c] mb-1">
+                    <label className="block text-[10px] uppercase font-black text-[#e4002b] mb-1">
                       Email (para RIDE)
                     </label>
                     <input
@@ -481,11 +476,11 @@ export default function FacturasClient({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="cliente@gmail.com"
-                      className="w-full bg-[#0a0908] border border-white/10 rounded-xl px-3 py-2 text-white focus:border-[#c9a84c] focus:outline-none"
+                      className="w-full bg-zinc-50 border-2 border-zinc-200 rounded-xl px-3 py-2 text-zinc-900 focus:border-[#e4002b] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase font-bold text-[#c9a84c] mb-1">
+                    <label className="block text-[10px] uppercase font-black text-[#e4002b] mb-1">
                       Dirección
                     </label>
                     <input
@@ -493,7 +488,7 @@ export default function FacturasClient({
                       value={direccion}
                       onChange={(e) => setDireccion(e.target.value)}
                       placeholder="Loja, Ecuador"
-                      className="w-full bg-[#0a0908] border border-white/10 rounded-xl px-3 py-2 text-white focus:border-[#c9a84c] focus:outline-none"
+                      className="w-full bg-zinc-50 border-2 border-zinc-200 rounded-xl px-3 py-2 text-zinc-900 focus:border-[#e4002b] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -501,14 +496,14 @@ export default function FacturasClient({
             )}
 
             {/* Forma de Pago */}
-            <div className="text-xs space-y-1">
-              <label className="block text-[10px] uppercase font-bold text-[#c9a84c]">
+            <div className="text-xs space-y-1 font-semibold">
+              <label className="block text-[10px] uppercase font-black text-[#e4002b]">
                 Forma de Pago
               </label>
               <select
                 value={formaPago}
                 onChange={(e) => setFormaPago(e.target.value)}
-                className="w-full bg-[#0a0908] border border-white/10 rounded-xl px-3.5 py-2.5 text-white focus:border-[#c9a84c] focus:outline-none"
+                className="w-full bg-zinc-50 border-2 border-zinc-200 rounded-xl px-3.5 py-2.5 text-zinc-900 focus:border-[#e4002b] focus:outline-none"
               >
                 <option value="01">Efectivo (Sin utilización del sistema financiero)</option>
                 <option value="20">Transferencia / Deuna (Banco Pichincha u otros)</option>
@@ -517,18 +512,18 @@ export default function FacturasClient({
             </div>
 
             {/* Desglose Tributario Oficial */}
-            <div className="bg-black/40 border border-white/5 rounded-2xl p-4 space-y-1.5 text-xs">
-              <div className="flex justify-between text-[#8a8078]">
+            <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 space-y-1.5 text-xs font-semibold">
+              <div className="flex justify-between text-zinc-600">
                 <span>Subtotal Tarifa 15%</span>
-                <span className="font-mono">${subtotal15.toFixed(2)}</span>
+                <span className="font-mono font-bold">${subtotal15.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-[#8a8078]">
+              <div className="flex justify-between text-zinc-600">
                 <span>IVA 15%</span>
-                <span className="font-mono">${iva15.toFixed(2)}</span>
+                <span className="font-mono font-bold">${iva15.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-base font-bold text-[#f5f0e8] border-t border-white/10 pt-1.5">
+              <div className="flex justify-between text-base font-black text-zinc-950 border-t border-zinc-200 pt-1.5">
                 <span>Total a Facturar</span>
-                <span className="font-serif text-[#c9a84c]">${totalNumerico.toFixed(2)}</span>
+                <span className="font-serif text-[#e4002b]">${totalNumerico.toFixed(2)}</span>
               </div>
             </div>
 
@@ -537,7 +532,7 @@ export default function FacturasClient({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="flex-1 py-3 border border-white/10 rounded-2xl text-xs font-semibold text-white/60 hover:text-white transition-all"
+                className="flex-1 py-3 border border-zinc-300 rounded-2xl text-xs font-bold text-zinc-700 hover:bg-zinc-100 transition-all"
               >
                 Cancelar
               </button>
@@ -545,7 +540,7 @@ export default function FacturasClient({
                 type="button"
                 onClick={handleEmitirFactura}
                 disabled={isPending}
-                className="flex-[2] py-3 bg-[#c9a84c] hover:brightness-110 text-[#0a0908] font-bold text-xs rounded-2xl shadow-lg shadow-[#c9a84c]/20 transition-all uppercase tracking-wider disabled:opacity-50 flex items-center justify-center gap-1.5"
+                className="flex-[2] py-3 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-xs rounded-2xl shadow-lg transition-all uppercase tracking-wider disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
                 {isPending ? "Generando Factura..." : "Emitir Comprobante e Imprimir"}
               </button>
@@ -556,80 +551,80 @@ export default function FacturasClient({
 
       {/* ── MODAL: TICKET TÉRMICO POS PARA IMPRIMIR ───────────────────────── */}
       {ticketActivo && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white text-black rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl font-mono text-xs max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white text-zinc-900 border-2 border-zinc-200 rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl font-mono text-xs max-h-[90vh] overflow-y-auto">
             {/* Header del Ticket */}
-            <div className="text-center space-y-1 border-b-2 border-dashed border-black pb-3">
-              <h4 className="font-bold text-base tracking-wider uppercase">ROMA RESTAURANTE PIZZERÍA</h4>
-              <p className="text-[10px]">RUC: {rucConfig}</p>
-              <p className="text-[10px]">Av. Eugenio Espejo 200-100 y Shuaras, Loja</p>
-              <p className="text-[10px]">Tel: 098 767 0140 · Tradición desde 2001</p>
+            <div className="text-center space-y-1 border-b-2 border-dashed border-zinc-300 pb-3">
+              <h4 className="font-bold text-base tracking-wider uppercase text-[#e4002b]">ROMA RESTAURANTE PIZZERÍA</h4>
+              <p className="text-[10px] text-zinc-600">RUC: {rucConfig}</p>
+              <p className="text-[10px] text-zinc-600">Av. Eugenio Espejo 200-100 y Shuaras, Loja</p>
+              <p className="text-[10px] text-zinc-600">Tel: 098 767 0140 · Tradición desde 2001</p>
             </div>
 
             {/* Datos del Comprobante */}
-            <div className="space-y-0.5 text-[11px] border-b border-dashed border-black pb-2">
+            <div className="space-y-0.5 text-[11px] border-b border-dashed border-zinc-300 pb-2">
               <div className="flex justify-between">
-                <span>FACTURA:</span>
+                <span className="text-zinc-500">FACTURA:</span>
                 <span className="font-bold">{ticketActivo.secuencial}</span>
               </div>
               <div className="flex justify-between">
-                <span>FECHA:</span>
+                <span className="text-zinc-500">FECHA:</span>
                 <span>{ticketActivo.fecha}</span>
               </div>
               <div className="flex justify-between">
-                <span>CLIENTE:</span>
+                <span className="text-zinc-500">CLIENTE:</span>
                 <span className="font-bold truncate max-w-[180px]">{ticketActivo.cliente}</span>
               </div>
               <div className="flex justify-between">
-                <span>RUC/C.I.:</span>
+                <span className="text-zinc-500">RUC/C.I.:</span>
                 <span>{ticketActivo.identificacion}</span>
               </div>
               {ticketActivo.mesa && (
                 <div className="flex justify-between">
-                  <span>UBICACIÓN:</span>
+                  <span className="text-zinc-500">UBICACIÓN:</span>
                   <span className="font-bold">Mesa {ticketActivo.mesa}</span>
                 </div>
               )}
             </div>
 
             {/* Items */}
-            <div className="space-y-1 border-b-2 border-dashed border-black pb-3 text-[11px]">
-              <div className="flex justify-between font-bold border-b border-black pb-1">
+            <div className="space-y-1 border-b-2 border-dashed border-zinc-300 pb-3 text-[11px]">
+              <div className="flex justify-between font-bold border-b border-zinc-200 pb-1 text-[10px] text-zinc-500 uppercase">
                 <span>CANT / DESCRIPCIÓN</span>
                 <span>TOTAL</span>
               </div>
               {ticketActivo.items.map((it, idx) => (
                 <div key={idx} className="flex justify-between">
                   <span>{it.cantidad}x {it.nombre}</span>
-                  <span>${it.total.toFixed(2)}</span>
+                  <span className="font-bold">${it.total.toFixed(2)}</span>
                 </div>
               ))}
             </div>
 
             {/* Totales */}
-            <div className="space-y-1 text-[11px] border-b-2 border-dashed border-black pb-3">
-              <div className="flex justify-between">
+            <div className="space-y-1 text-[11px] border-b-2 border-dashed border-zinc-300 pb-3 font-semibold">
+              <div className="flex justify-between text-zinc-600">
                 <span>SUBTOTAL (15%):</span>
                 <span>${ticketActivo.subtotal.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between text-zinc-600">
                 <span>IVA (15%):</span>
                 <span>${ticketActivo.iva.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between font-bold text-sm border-t border-black pt-1">
+              <div className="flex justify-between font-bold text-sm text-[#e4002b] border-t border-zinc-200 pt-1">
                 <span>TOTAL A PAGAR:</span>
-                <span>${ticketActivo.total.toFixed(2)}</span>
+                <span className="font-bold">${ticketActivo.total.toFixed(2)}</span>
               </div>
             </div>
 
             {/* Clave de Acceso SRI */}
-            <div className="text-[9px] space-y-1 text-center bg-gray-100 p-2 rounded">
-              <span className="font-bold block">CLAVE DE ACCESO SRI (49 DÍGITOS):</span>
-              <span className="break-all font-mono">{ticketActivo.claveAcceso}</span>
-              <span className="block text-[8px] text-gray-500 mt-1">Ambiente: Pruebas/Simulación Oficial</span>
+            <div className="text-[9px] space-y-1 text-center bg-zinc-100 p-2 rounded-xl border border-zinc-200">
+              <span className="font-bold block text-zinc-600">CLAVE DE ACCESO SRI:</span>
+              <span className="break-all font-mono font-bold text-zinc-800">{ticketActivo.claveAcceso}</span>
+              <span className="block text-[8px] text-zinc-500 mt-0.5">Ambiente: Pruebas/Simulación Oficial</span>
             </div>
 
-            <div className="text-center text-[10px] italic">
+            <div className="text-center text-[10px] italic text-zinc-500 font-semibold">
               ¡Gracias por preferir Roma Pizzería!
             </div>
 
@@ -638,14 +633,14 @@ export default function FacturasClient({
               <button
                 type="button"
                 onClick={() => setTicketActivo(null)}
-                className="flex-1 py-2 border border-gray-400 rounded-xl text-xs font-semibold hover:bg-gray-100"
+                className="flex-1 py-2.5 border border-zinc-300 rounded-xl text-xs font-bold text-zinc-700 hover:bg-zinc-100"
               >
                 Cerrar
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="flex-1 py-2 bg-black text-white font-bold rounded-xl text-xs hover:bg-gray-800 flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 bg-[#e4002b] hover:bg-[#c70024] text-white font-black rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md"
               >
                 <span>Imprimir Ticket</span>
               </button>

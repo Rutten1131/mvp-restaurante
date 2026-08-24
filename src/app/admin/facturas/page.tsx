@@ -11,7 +11,6 @@ export default async function AdminFacturasPage() {
     getPedidosCompletos(),
   ]);
 
-  // Comandas disponibles para facturar (las entregadas o las recibidas que no tengan factura aún)
   const facturasPedidoIds = new Set(facturas.map((f) => f.pedidoId));
   const pedidosDisponibles = todosLosPedidos
     .filter((p) => !facturasPedidoIds.has(p.id) && p.estado !== "cancelado")
@@ -34,31 +33,31 @@ export default async function AdminFacturasPage() {
   const razonSocialConfig = process.env.SRI_RAZON_SOCIAL || "ROMA RESTAURANTE PIZZERÍA";
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-8 bg-zinc-50 text-zinc-900">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 pb-6">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[#8a8078] mb-1">
-            <Link href="/admin/resumen" className="hover:text-[#c9a84c] transition-colors">
+          <div className="flex items-center gap-2 text-xs text-zinc-500 mb-1 font-semibold">
+            <Link href="/admin/resumen" className="hover:text-[#e4002b] transition-colors">
               ← Ver Dashboard & Métricas
             </Link>
           </div>
-          <h1 className="font-serif text-3xl font-bold text-[#f5f0e8]">
+          <h1 className="font-serif text-3xl font-black text-zinc-950">
             Facturación, Caja & SRI Ecuador
           </h1>
-          <p className="text-xs text-[#8a8078] mt-1">
+          <p className="text-xs text-zinc-600 mt-1 font-medium">
             Emisión de comprobantes, desglose de IVA (15%), tickets térmicos para clientes y exportación XML oficial.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="bg-[#141210] border border-white/[0.06] px-4 py-2 rounded-2xl text-center">
-            <span className="block text-[10px] text-[#8a8078] uppercase font-semibold">IVA Vigente</span>
-            <span className="text-lg font-bold text-[#c9a84c]">15.0%</span>
+          <div className="bg-white border border-zinc-200 px-4 py-2 rounded-2xl text-center shadow-sm">
+            <span className="block text-[10px] text-zinc-500 uppercase font-black">IVA Vigente</span>
+            <span className="text-lg font-black text-[#e4002b]">15.0%</span>
           </div>
-          <div className="bg-[#141210] border border-white/[0.06] px-4 py-2 rounded-2xl text-center">
-            <span className="block text-[10px] text-[#8a8078] uppercase font-semibold">Comprobantes</span>
-            <span className="text-lg font-bold text-[#f5f0e8]">{facturas.length}</span>
+          <div className="bg-white border border-zinc-200 px-4 py-2 rounded-2xl text-center shadow-sm">
+            <span className="block text-[10px] text-zinc-500 uppercase font-black">Comprobantes</span>
+            <span className="text-lg font-black text-zinc-950">{facturas.length}</span>
           </div>
         </div>
       </div>

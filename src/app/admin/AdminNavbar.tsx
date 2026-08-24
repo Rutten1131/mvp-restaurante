@@ -79,63 +79,63 @@ export default function AdminNavbar({ session, metrics }: AdminNavbarProps) {
       href: "/admin/resumen",
       label: "Resumen General",
       sublabel: "Ventas & Métricas",
-      subcolor: "text-[#c9a84c]",
+      subcolor: "text-[#e4002b]",
       icon: IcLayoutDashboard,
-      iconBg: "bg-[#c9a84c]/10 text-[#c9a84c]",
+      iconBg: "bg-red-50 text-[#e4002b]",
       isActive: pathname === "/admin/resumen",
     },
     {
       href: "/admin/pedidos",
       label: "Comandas (Caja)",
       sublabel: `${metrics.pedidosNuevos} nuevas en caja`,
-      subcolor: metrics.pedidosNuevos > 0 ? "text-blue-400 font-bold" : "text-[#8a8078]",
+      subcolor: metrics.pedidosNuevos > 0 ? "text-[#e4002b] font-black" : "text-zinc-500",
       icon: IcFlame,
-      iconBg: "bg-blue-500/10 text-blue-400",
+      iconBg: "bg-red-50 text-[#e4002b]",
       isActive: pathname.startsWith("/admin/pedidos"),
     },
     {
       href: "/admin/cocina",
       label: "Cocina & Horno",
       sublabel: `${metrics.pedidosEnCocina} en preparación`,
-      subcolor: metrics.pedidosEnCocina > 0 ? "text-[#e53935] font-bold" : "text-[#8a8078]",
+      subcolor: metrics.pedidosEnCocina > 0 ? "text-[#e4002b] font-black" : "text-zinc-500",
       icon: IcChefHat,
-      iconBg: "bg-[#c62828]/10 text-[#e53935]",
+      iconBg: "bg-amber-50 text-[#ffb703]",
       isActive: pathname.startsWith("/admin/cocina"),
     },
     {
       href: "/admin/menu",
       label: "Menú & Carta",
       sublabel: `${metrics.platosActivos} platos activos`,
-      subcolor: "text-[#c9a84c]",
+      subcolor: "text-[#e4002b]",
       icon: IcBook,
-      iconBg: "bg-[#c9a84c]/10 text-[#c9a84c]",
+      iconBg: "bg-red-50 text-[#e4002b]",
       isActive: pathname.startsWith("/admin/menu"),
     },
     {
       href: "/admin/clientes",
       label: "Clientes & Opiniones",
       sublabel: `${metrics.totalClientes} en el club`,
-      subcolor: "text-[#c9a84c]",
+      subcolor: "text-[#e4002b]",
       icon: IcUsers,
-      iconBg: "bg-[#c9a84c]/10 text-[#c9a84c]",
+      iconBg: "bg-emerald-50 text-[#10b981]",
       isActive: pathname.startsWith("/admin/clientes"),
     },
     {
       href: "/admin/inventario",
       label: "Inventario & Recetas",
       sublabel: `${metrics.totalInsumos} insumos`,
-      subcolor: "text-[#8a8078]",
+      subcolor: "text-zinc-500",
       icon: IcPackage,
-      iconBg: "bg-white/[0.06] text-white/80",
+      iconBg: "bg-zinc-100 text-zinc-700",
       isActive: pathname.startsWith("/admin/inventario"),
     },
     {
       href: "/admin/facturas",
       label: "Facturación & SRI",
       sublabel: `${metrics.totalFacturas} comprobantes`,
-      subcolor: "text-[#c9a84c]",
+      subcolor: "text-[#e4002b]",
       icon: IcFileText,
-      iconBg: "bg-white/[0.06] text-white/80",
+      iconBg: "bg-zinc-100 text-zinc-700",
       isActive: pathname.startsWith("/admin/facturas"),
     },
   ];
@@ -145,13 +145,13 @@ export default function AdminNavbar({ session, metrics }: AdminNavbarProps) {
   const IconoActivo = itemActivo.icon;
 
   return (
-    <header className="sticky top-0 z-50 bg-[#0a0908]/95 backdrop-blur-md border-b border-white/[0.08]">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-zinc-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5">
         <div className="flex items-center justify-between gap-4">
           {/* Lado Izquierdo: Logo & Selector Desplegable */}
           <div className="flex items-center gap-3 sm:gap-6" ref={dropdownRef}>
             <Link href="/admin/pedidos" className="flex items-center gap-2.5 group shrink-0">
-              <div className="relative w-8 h-8 rounded-lg overflow-hidden border border-[#c9a84c]/40 group-hover:border-[#c9a84c] transition-colors">
+              <div className="relative w-8 h-8 rounded-lg overflow-hidden border-2 border-[#e4002b] shadow-sm">
                 <Image
                   src="/images/logo-roma.jpg"
                   alt="Roma Logo"
@@ -160,10 +160,10 @@ export default function AdminNavbar({ session, metrics }: AdminNavbarProps) {
                 />
               </div>
               <div className="hidden sm:block">
-                <span className="font-serif text-sm font-bold tracking-tight text-[#f5f0e8] group-hover:text-[#c9a84c] transition-colors block leading-tight">
+                <span className="font-serif text-sm font-black tracking-tight text-zinc-950 group-hover:text-[#e4002b] transition-colors block leading-tight">
                   ROMA PIZZERÍA
                 </span>
-                <span className="text-[9px] uppercase tracking-widest text-[#c9a84c] font-semibold block">
+                <span className="text-[9px] uppercase tracking-widest text-[#e4002b] font-black block">
                   Panel Administrativo
                 </span>
               </div>
@@ -174,38 +174,38 @@ export default function AdminNavbar({ session, metrics }: AdminNavbarProps) {
               <button
                 type="button"
                 onClick={() => setMenuAbierto(!menuAbierto)}
-                className={`flex items-center gap-2.5 px-3 py-1.5 rounded-xl border transition-all ${
+                className={`flex items-center gap-2.5 px-3 py-1.5 rounded-2xl border-2 transition-all ${
                   menuAbierto
-                    ? "bg-[#1f1b16] border-[#c9a84c] text-white shadow-lg shadow-[#c9a84c]/10"
-                    : "bg-[#141210] border-white/[0.1] hover:border-white/20 text-[#f5f0e8]"
+                    ? "bg-red-50 border-[#e4002b] text-zinc-950 shadow-md"
+                    : "bg-zinc-50 border-zinc-200 hover:border-[#e4002b] text-zinc-900"
                 }`}
               >
-                <span className={`p-1 rounded-lg ${itemActivo.iconBg}`}>
-                  <IconoActivo className="w-3.5 h-3.5" />
+                <span className={`p-1.5 rounded-xl ${itemActivo.iconBg}`}>
+                  <IconoActivo className="w-4 h-4" />
                 </span>
 
                 <div className="text-left leading-none">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-serif text-xs font-bold text-white">
+                    <span className="font-serif text-xs font-black text-zinc-950">
                       {itemActivo.label}
                     </span>
-                    <span className={`text-[10px] hidden md:inline font-medium ${itemActivo.subcolor}`}>
+                    <span className={`text-[10px] hidden md:inline font-bold ${itemActivo.subcolor}`}>
                       · {itemActivo.sublabel}
                     </span>
                   </div>
                 </div>
 
                 <IcChevronDown
-                  className={`w-3.5 h-3.5 text-[#8a8078] transition-transform duration-200 ${
-                    menuAbierto ? "rotate-180 text-[#c9a84c]" : ""
+                  className={`w-3.5 h-3.5 text-zinc-500 transition-transform duration-200 ${
+                    menuAbierto ? "rotate-180 text-[#e4002b]" : ""
                   }`}
                 />
               </button>
 
               {/* MENÚ DESPLEGABLE (POPOVER) */}
               {menuAbierto && (
-                <div className="absolute left-0 mt-2 w-72 sm:w-80 bg-[#141210] border border-[#c9a84c]/30 rounded-2xl p-2 shadow-2xl z-50 animate-fadeIn space-y-1 backdrop-blur-xl">
-                  <div className="px-3 py-1.5 text-[10px] uppercase font-bold text-[#8a8078] tracking-wider border-b border-white/[0.06] mb-1">
+                <div className="absolute left-0 mt-2 w-72 sm:w-80 bg-white border-2 border-zinc-100 rounded-3xl p-2 shadow-2xl z-50 animate-fadeIn space-y-1 backdrop-blur-xl">
+                  <div className="px-3 py-1.5 text-[10px] uppercase font-black text-zinc-400 tracking-wider border-b border-zinc-100 mb-1">
                     Módulos del Sistema
                   </div>
 
@@ -216,29 +216,29 @@ export default function AdminNavbar({ session, metrics }: AdminNavbarProps) {
                         key={item.href}
                         href={item.href}
                         onClick={() => setMenuAbierto(false)}
-                        className={`flex items-center gap-3 p-2.5 rounded-xl transition-all ${
+                        className={`flex items-center gap-3 p-2.5 rounded-2xl transition-all ${
                           item.isActive
-                            ? "bg-[#1f1b16] border border-[#c9a84c]/40 text-[#c9a84c]"
-                            : "hover:bg-white/[0.04] text-[#f5f0e8] border border-transparent"
+                            ? "bg-red-50 border-2 border-[#e4002b] text-[#e4002b] shadow-sm"
+                            : "hover:bg-zinc-50 text-zinc-900 border-2 border-transparent"
                         }`}
                       >
-                        <span className={`p-2 rounded-lg shrink-0 ${item.iconBg}`}>
+                        <span className={`p-2 rounded-xl shrink-0 ${item.iconBg}`}>
                           <Icon className="w-4 h-4" />
                         </span>
                         <div className="flex-1 min-w-0">
                           <span
-                            className={`font-serif text-xs font-bold block truncate ${
-                              item.isActive ? "text-[#c9a84c]" : "text-white"
+                            className={`font-serif text-xs font-black block truncate ${
+                              item.isActive ? "text-[#e4002b]" : "text-zinc-950"
                             }`}
                           >
                             {item.label}
                           </span>
-                          <span className={`text-[10px] block truncate ${item.subcolor}`}>
+                          <span className={`text-[10px] block truncate font-medium ${item.subcolor}`}>
                             {item.sublabel}
                           </span>
                         </div>
                         {item.isActive && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#c9a84c] shrink-0" />
+                          <span className="w-2 h-2 rounded-full bg-[#e4002b] shrink-0" />
                         )}
                       </Link>
                     );
@@ -250,16 +250,16 @@ export default function AdminNavbar({ session, metrics }: AdminNavbarProps) {
 
           {/* Lado Derecho: Usuario & Cerrar Sesión */}
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 bg-[#141210] border border-white/[0.08] px-3 py-1.5 rounded-xl text-xs text-[#8a8078]">
-              <span className="w-2 h-2 rounded-full bg-[#2e7d32]" />
-              <span className="text-[#f5f0e8] font-medium">{session.nombre}</span>
-              <span className="text-[10px] text-[#c9a84c] uppercase font-bold">({session.rol})</span>
+            <div className="hidden sm:flex items-center gap-2 bg-zinc-50 border border-zinc-200 px-3 py-1.5 rounded-xl text-xs text-zinc-600 font-semibold">
+              <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
+              <span className="text-zinc-900 font-bold">{session.nombre}</span>
+              <span className="text-[10px] text-[#e4002b] uppercase font-black">({session.rol})</span>
             </div>
 
             <form action={logoutAction}>
               <button
                 type="submit"
-                className="px-3 py-1.5 bg-[#c62828]/20 hover:bg-[#c62828] text-white border border-[#c62828]/40 text-xs font-semibold rounded-xl transition-all shadow-sm flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-red-50 hover:bg-[#e4002b] text-[#e4002b] hover:text-white border border-red-200 hover:border-transparent text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-1.5"
                 title="Cerrar Sesión"
               >
                 <IcLogOut className="w-3.5 h-3.5" />

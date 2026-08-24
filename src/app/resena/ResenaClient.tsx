@@ -28,9 +28,9 @@ export default function ResenaClient() {
   const [comentario, setComentario] = useState("");
 
   const inputCls =
-    "w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white placeholder-white/30 focus:border-[#c9a84c] focus:outline-none focus:ring-1 focus:ring-[#c9a84c]/30 transition-all text-sm";
+    "w-full bg-zinc-50 border-2 border-zinc-200 focus:border-[#e4002b] rounded-2xl px-4 py-3.5 text-zinc-900 placeholder-zinc-400 focus:outline-none transition-all text-sm font-semibold shadow-inner";
   const labelCls =
-    "block text-[11px] font-semibold uppercase tracking-wider text-[#c9a84c] mb-1.5";
+    "block text-xs font-black uppercase tracking-wider text-[#e4002b] mb-1.5";
 
   const handleStep1 = () => {
     if (!nombre.trim() || !telefono.trim()) {
@@ -79,16 +79,16 @@ export default function ResenaClient() {
   const stepNum = step === "done" ? 2 : (step as number);
 
   return (
-    <div className="min-h-screen bg-[#0a0908] flex flex-col items-center justify-start px-4 py-8 pb-16">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 flex flex-col items-center justify-start px-4 py-8 pb-16">
       {/* Header */}
       <div className="text-center mb-6 mt-2">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#c9a84c]/15 border border-[#c9a84c]/30 mb-3">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 border-2 border-[#e4002b] mb-3 shadow-lg">
           <span className="text-3xl">⭐</span>
         </div>
-        <h1 className="font-serif text-2xl font-bold text-[#f5f0e8] italic tracking-tight">
+        <h1 className="font-serif text-3xl font-black text-zinc-950 italic tracking-tight">
           Roma Pizzería
         </h1>
-        <p className="text-xs text-[#8a8078] mt-0.5">Califica tu experiencia</p>
+        <p className="text-xs font-bold text-zinc-600 mt-1">Califica tu experiencia</p>
       </div>
 
       {/* Progress */}
@@ -98,25 +98,25 @@ export default function ResenaClient() {
             {[1, 2].map((s) => (
               <div key={s} className="flex flex-col items-center gap-1">
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black border-2 transition-all ${
                     stepNum >= s
-                      ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0908]"
-                      : "border-white/20 text-white/30"
+                      ? "bg-[#e4002b] border-[#e4002b] text-white shadow-md"
+                      : "border-zinc-300 text-zinc-400 bg-white"
                   }`}
                 >
                   {stepNum > s ? "✓" : s}
                 </div>
                 <span
-                  className={`text-[10px] ${stepNum >= s ? "text-[#c9a84c]" : "text-white/20"}`}
+                  className={`text-xs font-bold ${stepNum >= s ? "text-[#e4002b]" : "text-zinc-400"}`}
                 >
                   {s === 1 ? "Tus Datos" : "Calificación"}
                 </span>
               </div>
             ))}
           </div>
-          <div className="relative h-1 bg-white/10 rounded-full">
+          <div className="relative h-2 bg-zinc-200 rounded-full overflow-hidden">
             <div
-              className="absolute h-full bg-gradient-to-r from-[#c9a84c] to-[#e8c770] rounded-full transition-all duration-500"
+              className="absolute h-full bg-gradient-to-r from-[#ffb703] to-[#e4002b] rounded-full transition-all duration-500"
               style={{ width: `${((stepNum - 1) / 1) * 100}%` }}
             />
           </div>
@@ -124,9 +124,9 @@ export default function ResenaClient() {
       )}
 
       {/* Card */}
-      <div className="w-full max-w-md bg-[#141210] border border-white/[0.08] rounded-3xl p-6 shadow-2xl">
+      <div className="w-full max-w-md bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-8 shadow-2xl">
         {error && (
-          <div className="mb-4 bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-xl px-4 py-3">
+          <div className="mb-4 bg-red-100 border-2 border-red-300 text-red-700 text-xs rounded-2xl px-4 py-3 font-bold">
             {error}
           </div>
         )}
@@ -135,11 +135,11 @@ export default function ResenaClient() {
         {step === 1 && (
           <div className="space-y-5">
             <div>
-              <h2 className="font-serif text-xl font-bold text-[#f5f0e8] italic">
+              <h2 className="font-serif text-2xl font-black text-zinc-950 italic">
                 Antes de calificar...
               </h2>
-              <p className="text-xs text-[#8a8078] mt-1">
-                Solo necesitamos dos datos para personalizar tu reseña.
+              <p className="text-xs text-zinc-600 mt-1 font-semibold">
+                Solo necesitamos dos datos para registrar tu opinión.
               </p>
             </div>
 
@@ -170,7 +170,7 @@ export default function ResenaClient() {
             <button
               onClick={handleStep1}
               disabled={isPending}
-              className="w-full py-4 bg-gradient-to-r from-[#c9a84c] to-[#e8c770] text-[#0a0908] font-bold rounded-2xl shadow-lg shadow-[#c9a84c]/20 hover:brightness-110 active:scale-95 transition-all disabled:opacity-50"
+              className="w-full py-4 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-sm uppercase tracking-wider rounded-2xl shadow-[0_8px_25px_rgba(228,0,43,0.4)] hover:scale-[1.02] transition-all disabled:opacity-50"
             >
               {isPending ? "Guardando..." : "Continuar →"}
             </button>
@@ -181,10 +181,10 @@ export default function ResenaClient() {
         {step === 2 && (
           <div className="space-y-5">
             <div className="text-center">
-              <h2 className="font-serif text-xl font-bold text-[#f5f0e8] italic">
+              <h2 className="font-serif text-2xl font-black text-zinc-950 italic">
                 ¿Cómo fue tu experiencia?
               </h2>
-              <p className="text-xs text-[#8a8078] mt-1">
+              <p className="text-xs text-zinc-600 mt-1 font-semibold">
                 Tu opinión es muy importante para nosotros.
               </p>
             </div>
@@ -198,7 +198,7 @@ export default function ResenaClient() {
                   onClick={() => setFinalRating(s)}
                   onMouseEnter={() => setHoverRating(s)}
                   onMouseLeave={() => setHoverRating(0)}
-                  className="text-4xl transition-all hover:scale-125 active:scale-110"
+                  className="text-4xl transition-all hover:scale-125 active:scale-110 drop-shadow-md"
                 >
                   {s <= (hoverRating || finalRating) ? "⭐" : "☆"}
                 </button>
@@ -206,7 +206,7 @@ export default function ResenaClient() {
             </div>
 
             {(finalRating || hoverRating) > 0 && (
-              <p className="text-center text-sm text-[#c9a84c] font-semibold -mt-2">
+              <p className="text-center text-sm text-[#e4002b] font-black -mt-2">
                 {["", "Muy malo 😞", "Malo 😕", "Regular 😐", "Bueno 😊", "¡Excelente! 🤩"][
                   finalRating || hoverRating
                 ]}
@@ -245,14 +245,14 @@ export default function ResenaClient() {
             <div className="flex gap-3">
               <button
                 onClick={() => { setStep(1); setError(null); }}
-                className="flex-1 py-3 border border-white/10 text-white/60 rounded-2xl hover:border-white/30 transition-all text-sm"
+                className="flex-1 py-3.5 border-2 border-zinc-200 text-zinc-700 rounded-2xl hover:bg-zinc-100 transition-all text-xs font-bold uppercase tracking-wider"
               >
                 ← Atrás
               </button>
               <button
                 onClick={handleStep2}
                 disabled={isPending || (!finalRating && !hoverRating)}
-                className="flex-[2] py-4 bg-gradient-to-r from-[#c9a84c] to-[#e8c770] text-[#0a0908] font-bold rounded-2xl shadow-lg shadow-[#c9a84c]/20 hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-[2] py-4 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-[0_8px_25px_rgba(228,0,43,0.4)] hover:scale-[1.02] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isPending ? "Enviando..." : "Enviar calificación"}
               </button>
@@ -266,12 +266,12 @@ export default function ResenaClient() {
             <div className="text-5xl mb-2">{finalRating === 5 ? "🥳" : "🙏"}</div>
 
             <div>
-              <h2 className="font-serif text-2xl font-bold text-[#f5f0e8] italic">
+              <h2 className="font-serif text-2xl font-black text-zinc-950 italic">
                 {finalRating === 5
                   ? "¡Gracias, nos alegras el día!"
                   : "¡Gracias por tu honestidad!"}
               </h2>
-              <p className="text-xs text-[#8a8078] mt-2">
+              <p className="text-xs text-zinc-600 mt-2 font-medium">
                 {finalRating === 5
                   ? "¿Podrías compartir esa experiencia en Google? Nos ayuda muchísimo a crecer."
                   : "Tu retroalimentación llega directo a nuestro equipo. Prometemos mejorar para ti."}
@@ -284,7 +284,7 @@ export default function ResenaClient() {
                 href={GOOGLE_REVIEW_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-blue-600 to-blue-500 text-white font-bold rounded-2xl shadow-lg hover:brightness-110 active:scale-95 transition-all"
+                className="flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-blue-600 to-blue-500 text-white font-bold rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition-all"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M21.35 11.1H12v2.82h5.35c-.47 2.48-2.68 4.25-5.35 4.25-3.3 0-5.97-2.67-5.97-5.97s2.67-5.97 5.97-5.97c1.47 0 2.8.53 3.83 1.4l2.1-2.1C16.29 4.13 14.26 3.2 12 3.2 7.16 3.2 3.2 7.16 3.2 12s3.96 8.8 8.8 8.8 8.4-3.26 8.4-8.4c0-.56-.06-1.1-.05-1.3z" />
@@ -295,14 +295,14 @@ export default function ResenaClient() {
 
             {/* Feedback < 5 estrellas — agradecimiento */}
             {finalRating < 5 && (
-              <div className="bg-[#c9a84c]/10 border border-[#c9a84c]/30 rounded-2xl p-4">
-                <p className="text-xs text-[#8a8078]">
+              <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                <p className="text-xs text-zinc-700 font-medium">
                   Tu opinión privada ha sido enviada al equipo de Roma. Trabajaremos para merecer tus 5 estrellas la próxima vez. 🍕
                 </p>
               </div>
             )}
 
-            <p className="text-[10px] text-[#8a8078]">
+            <p className="text-xs text-zinc-500 font-semibold">
               Roma Restaurante Pizzería · Loja, Ecuador · Desde 2001
             </p>
           </div>

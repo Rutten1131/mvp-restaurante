@@ -80,16 +80,16 @@ export default async function AdminPedidosPage() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-8 bg-zinc-50 text-zinc-900">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+      <div className="flex items-center justify-between border-b border-zinc-200 pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[#8a8078] mb-1">
-            <Link href="/admin/resumen" className="hover:text-[#c9a84c] transition-colors">
+          <div className="flex items-center gap-2 text-xs text-zinc-500 mb-1 font-semibold">
+            <Link href="/admin/resumen" className="hover:text-[#e4002b] transition-colors">
               ← Ver Resumen & Ventas
             </Link>
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f0e8]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-black text-zinc-950">
             Recepción de Comandas
           </h1>
         </div>
@@ -97,7 +97,7 @@ export default async function AdminPedidosPage() {
         <LiveAutoRefresh />
       </div>
 
-      {/* MESAS DEL SALÓN (DIRECTO, LIMPIO, SIN SUB-PESTAÑAS NI TEXTOS EXTRA) */}
+      {/* MESAS DEL SALÓN */}
       <Salon3DMap
         totalMesas={totalMesas}
         pedidosNuevos={pedidosNuevos}
@@ -105,13 +105,13 @@ export default async function AdminPedidosPage() {
       />
 
       {/* HISTORIAL / DATA DE COMANDAS ENTREGADAS + FACTURACIÓN */}
-      <div className="bg-[#141210] border border-white/[0.06] rounded-3xl p-6 sm:p-7 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+      <div className="bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-7 space-y-4 shadow-xl">
+        <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
           <div>
-            <h2 className="font-serif text-lg font-bold text-[#f5f0e8] flex items-center gap-2">
-              <IconClipboardList className="w-4.5 h-4.5 text-[#c9a84c]" /> Historial de Comandas Finalizadas ({pedidosFinalizados.length})
+            <h2 className="font-serif text-lg font-black text-zinc-950 flex items-center gap-2">
+              <IconClipboardList className="w-4.5 h-4.5 text-[#e4002b]" /> Historial de Comandas Finalizadas ({pedidosFinalizados.length})
             </h2>
-            <p className="text-xs text-[#8a8078] mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5 font-medium">
               Órdenes completadas y entregadas. Factura directamente desde aquí.
             </p>
           </div>

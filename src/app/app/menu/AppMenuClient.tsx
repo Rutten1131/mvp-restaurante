@@ -69,8 +69,7 @@ export default function AppMenuClient({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Agrupación unificada de categorías:
-  // Combina Vinos, Bebidas Frías, Gaseosas, Cervezas, Bebidas Calientes en 1 sola categoría "Bebidas"
+  // Agrupación unificada de categorías
   const categoriasUnificadas = useMemo(() => {
     const comidas: { id: string | number; nombre: string; platos: Plato[]; imagenUrl: string }[] = [];
     const platosBebidas: Plato[] = [];
@@ -101,63 +100,45 @@ export default function AppMenuClient({
     return comidas;
   }, [categorias]);
 
-  // Estado de navegación por categoría:
-  // null = cuadrícula de categorías (2 por fila con fotos)
-  // id = platos de esa categoría específica
-  const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string | number | null>(null);
+  // Búsqueda inteligente global
   const [busqueda, setBusqueda] = useState("");
+  const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string | number | null>(null);
 
-  // Modalidad seleccionada (Mesa por defecto si viene por QR de mesa)
-  const mesaDefecto = initialMesa || "1";
-  const [modalidad, setModalidad] = useState<"mesa" | "llevar" | "delivery">("mesa");
-  const [isMesaBloqueada, setIsMesaBloqueada] = useState<boolean>(Boolean(initialMesa));
+  const todosLosPlatosConCat = useMemo(() => {
+    const arr: (Plato & { categoriaNombre: string })[] = [];
+    for (const c of categoriasUnificadas) {
+      for (const p of c.platos) {
+        arr.push({
+          ...p,
+          categoriaNombre: c.nombre,
+        });
+      }
+    }
+    return arr;
+  }, [categoriasUnificadas]);
 
-  // Formulario de Entrega / Mesa
-  const [mesaNum, setMesaNum] = useState(mesaDefecto);
-  const [clienteNombre, setClienteNombre] = useState("");
-  const [clienteTelefono, setClienteTelefono] = useState("");
-  const [direccion, setDireccion] = useState("");
-  const [horaRetiro, setHoraRetiro] = useState("Lo antes posible (15-20 min)");
-  const [metodoPago, setMetodoPago] = useState("Efectivo");
-  const [notasGenerales, setNotasGenerales] = useState("");
-  const [notasPorPlato, setNotasPorPlato] = useState<{ [platoId: number]: string }>({});
+  const platosEncontradosPorBusqueda = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return [];
+    return todosLosPlatosConCat.filter(
+      (p) =>
+        p.nombre.toLowerCase().includes(q) ||
+        (p.descripcion && p.descripcion.toLowerCase().includes(q)) ||
+        p.categoriaNombre.toLowerCase().includes(q)
+    );
+  }, [busqueda, todosLosPlatosConCat]);
+
+  const esBusquedaActiva = busqueda.trim().length > 0;
+
+  // Categoría activa
+  const catActual = useMemo(() => {
+    if (categoriaSeleccionada === null) return null;
+    return categoriasUnificadas.find((c) => String(c.id) === String(categoriaSeleccionada)) || null;
+  }, [categoriaSeleccionada, categoriasUnificadas]);
 
   // Carrito de compras
-  const [carrito, setCarrito] = useState<{ [platoId: number]: { plato: Plato; cantidad: number } }>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [pedidoConfirmado, setPedidoConfirmado] = useState<{
-    id: number;
-    total: string;
-    modalidad: string;
-    items: Array<{ nombre: string; cantidad: number; precio: string }>;
-  } | null>(null);
-  const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
+  const [carrito, setCarrito] = useState<{ [id: number]: { plato: Plato; cantidad: number } }>({});
 
-  // Sincronizar parámetro mesa y bloquear si vino por QR
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const urlMesa = params.get("mesa");
-    if (urlMesa) {
-      setMesaNum(urlMesa);
-      setModalidad("mesa");
-      setIsMesaBloqueada(true);
-    }
-
-    const handlePopState = () => {
-      const p = new URLSearchParams(window.location.search);
-      setVista(p.get("vista") === "resumen" ? "resumen" : "carta");
-      const m = p.get("mesa");
-      if (m) {
-        setMesaNum(m);
-        setModalidad("mesa");
-        setIsMesaBloqueada(true);
-      }
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
-
-  // Agregar al carrito
   const agregarAlCarrito = (plato: Plato) => {
     setCarrito((prev) => {
       const actual = prev[plato.id]?.cantidad || 0;
@@ -168,7 +149,6 @@ export default function AppMenuClient({
     });
   };
 
-  // Quitar del carrito
   const quitarDelCarrito = (platoId: number) => {
     setCarrito((prev) => {
       const actual = prev[platoId]?.cantidad || 0;
@@ -184,69 +164,59 @@ export default function AppMenuClient({
     });
   };
 
-  // Totales del carrito
   const itemsCarrito = Object.values(carrito);
-  const totalCantidad = itemsCarrito.reduce((acc, item) => acc + item.cantidad, 0);
+  const totalCantidad = itemsCarrito.reduce((acc, it) => acc + it.cantidad, 0);
   const totalPrecio = itemsCarrito.reduce(
-    (acc, item) => acc + Number(item.plato.precio) * item.cantidad,
+    (acc, it) => acc + Number(it.plato.precio) * it.cantidad,
     0
   );
-  const subtotal15 = Number((totalPrecio / 1.15).toFixed(2));
-  const iva15 = Number((totalPrecio - subtotal15).toFixed(2));
 
-  // Categoría activa seleccionada
-  const catActual = categoriasUnificadas.find((c) => c.id === categoriaSeleccionada);
+  // Desglose de impuestos
+  const subtotal15 = totalPrecio / 1.15;
+  const iva15 = totalPrecio - subtotal15;
 
-  // Búsqueda inteligente global
-  const esBusquedaActiva = busqueda.trim().length > 0;
-  const platosEncontradosPorBusqueda = useMemo(() => {
-    if (!esBusquedaActiva) return [];
-    const q = busqueda.toLowerCase().trim();
+  // Estado para el formulario de pedido
+  const isMesaBloqueada = Boolean(initialMesa && initialMesa.trim().length > 0);
+  const [modalidad, setModalidad] = useState<"mesa" | "llevar" | "delivery">(
+    isMesaBloqueada ? "mesa" : "mesa"
+  );
+  const [mesaNum, setMesaNum] = useState<string>(initialMesa || "");
+  const [clienteNombre, setClienteNombre] = useState("");
+  const [clienteTelefono, setClienteTelefono] = useState("");
+  const [direccion, setDireccion] = useState("");
+  const [metodoPago, setMetodoPago] = useState("Efectivo");
+  const [notasPorPlato, setNotasPorPlato] = useState<{ [platoId: number]: string }>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
+  const [pedidoConfirmado, setPedidoConfirmado] = useState<{
+    id: number;
+    total: string;
+    modalidad: string;
+    items: { nombre: string; cantidad: number; precio: string }[];
+  } | null>(null);
 
-    return categoriasUnificadas.flatMap((cat) =>
-      cat.platos
-        .filter((p) => {
-          return (
-            p.nombre.toLowerCase().includes(q) ||
-            (p.descripcion && p.descripcion.toLowerCase().includes(q)) ||
-            cat.nombre.toLowerCase().includes(q)
-          );
-        })
-        .map((p) => ({ ...p, categoriaNombre: cat.nombre }))
-    );
-  }, [busqueda, esBusquedaActiva, categoriasUnificadas]);
-
-  // Enviar Pedido
+  // Enviar pedido
   const handleEnviarPedidoFinal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (itemsCarrito.length === 0) return;
 
-    if (modalidad === "mesa" && !mesaNum.trim()) {
-      setErrorEnvio("Por favor ingresa el número de mesa.");
-      return;
-    }
-    if (!clienteNombre.trim()) {
-      setErrorEnvio("Por favor ingresa tu nombre.");
-      return;
-    }
-    if (modalidad === "delivery" && !direccion.trim()) {
-      setErrorEnvio("Por favor ingresa tu dirección de entrega.");
-      return;
-    }
-
     setIsSubmitting(true);
     setErrorEnvio(null);
 
-    const notasArray = [
-      notasGenerales ? `Obs: ${notasGenerales}` : null,
-    ].filter(Boolean);
+    const notasArray: string[] = [];
+    if (modalidad === "mesa") {
+      notasArray.push(`Modalidad: Consumo en Sala (Mesa #${mesaNum || "S/N"})`);
+    } else if (modalidad === "llevar") {
+      notasArray.push(`Modalidad: Para Llevar (Pick-up)`);
+    } else {
+      notasArray.push(`Modalidad: Delivery a Domicilio (${direccion})`);
+    }
 
     const payload = {
-      modalidad,
-      mesa: modalidad === "mesa" ? mesaNum : undefined,
-      nombreCliente: clienteNombre,
-      telefonoCliente: clienteTelefono,
-      direccion: modalidad === "delivery" ? direccion : undefined,
+      clienteNombre,
+      clienteTelefono,
+      mesa: modalidad === "mesa" ? (mesaNum ? Number(mesaNum) || undefined : undefined) : undefined,
+      tipoPedido: modalidad === "delivery" ? "delivery" : modalidad === "llevar" ? "para_llevar" : "en_mesa",
       metodoPago,
       notas: notasArray.join(" | ") || undefined,
       items: itemsCarrito.map((it) => {
@@ -293,12 +263,12 @@ export default function AppMenuClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0908] text-[#f5f0e8] pb-36 font-sans">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 pb-36 font-sans">
       {/* Header Sticky */}
-      <header className="sticky top-0 z-40 bg-[#141210]/95 backdrop-blur-md border-b border-white/[0.06] py-3 px-4 sm:px-6">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-zinc-200 py-3 px-4 sm:px-6 shadow-md">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
-            <div className="relative w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#c9a84c]/30">
+            <div className="relative w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#e4002b] shadow-md">
               <Image
                 src="/images/logo-roma.jpg"
                 alt="Roma"
@@ -307,10 +277,10 @@ export default function AppMenuClient({
               />
             </div>
             <div>
-              <span className="font-serif text-lg font-bold text-[#f5f0e8] block leading-none">
+              <span className="font-serif text-xl font-black text-zinc-950 block leading-none">
                 ROMA
               </span>
-              <span className="text-[9px] uppercase tracking-widest text-[#2e7d32] font-bold">
+              <span className="text-[10px] uppercase tracking-widest text-[#e4002b] font-black">
                 {vista === "resumen" ? "Resumen de Pedido" : "Carta Digital & QR"}
               </span>
             </div>
@@ -320,7 +290,7 @@ export default function AppMenuClient({
             {vista === "resumen" && (
               <button
                 onClick={() => cambiarVista("carta")}
-                className="text-xs bg-white/[0.08] hover:bg-white/[0.15] text-[#f5f0e8] px-3 py-1.5 rounded-full font-semibold transition-all flex items-center gap-1"
+                className="text-xs bg-[#e4002b] hover:bg-[#c70024] text-white px-4 py-2 rounded-full font-bold transition-all flex items-center gap-1.5 shadow-md"
               >
                 ← Volver al Menú
               </button>
@@ -334,21 +304,21 @@ export default function AppMenuClient({
       {/* ========================================================================= */}
       {vista === "carta" && (
         <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-          {/* BUSCADOR SUPER INTELIGENTE (TODO EL MENÚ) */}
-          <div className="bg-[#141210] border border-white/[0.06] rounded-3xl p-4 sm:p-5 shadow-xl space-y-3">
+          {/* BUSCADOR INTELIGENTE */}
+          <div className="bg-white border-2 border-zinc-100 rounded-3xl p-4 sm:p-5 shadow-xl space-y-3">
             <div className="relative">
               <input
                 type="text"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="🔍 Busca cualquier plato en todo el menú (ej. Pepperoni, Lasagna, Vino...)"
-                className="w-full bg-[#0a0908] border border-white/[0.1] rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#f5f0e8] placeholder-[#8a8078] focus:border-[#c9a84c] focus:outline-none"
+                placeholder="🔍 Busca cualquier plato (ej. Pepperoni, Lasagna, Pasta, Vino...)"
+                className="w-full bg-zinc-50 border-2 border-zinc-200 focus:border-[#e4002b] rounded-2xl px-4 py-3.5 text-sm text-zinc-900 placeholder-zinc-400 font-semibold focus:outline-none transition-colors shadow-inner"
               />
               {esBusquedaActiva && (
                 <button
                   type="button"
                   onClick={() => setBusqueda("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-white/[0.08] hover:bg-white/[0.15] text-xs text-white rounded-lg transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1 bg-zinc-200 hover:bg-zinc-300 text-xs font-bold text-zinc-800 rounded-lg transition-colors"
                 >
                   ✕ Limpiar
                 </button>
@@ -356,11 +326,11 @@ export default function AppMenuClient({
             </div>
 
             {esBusquedaActiva && (
-              <div className="flex items-center justify-between text-xs text-[#8a8078] px-1">
+              <div className="flex items-center justify-between text-xs text-zinc-600 px-1 font-semibold">
                 <span>
-                  Resultados para &ldquo;<strong className="text-white">{busqueda}</strong>&rdquo;
+                  Resultados para &ldquo;<strong className="text-zinc-950">{busqueda}</strong>&rdquo;
                 </span>
-                <span className="text-[#c9a84c] font-semibold">
+                <span className="text-[#e4002b] font-black">
                   {platosEncontradosPorBusqueda.length} platos encontrados
                 </span>
               </div>
@@ -371,11 +341,11 @@ export default function AppMenuClient({
           {esBusquedaActiva ? (
             <div className="space-y-4">
               {platosEncontradosPorBusqueda.length === 0 ? (
-                <div className="text-center py-16 bg-[#141210] rounded-3xl border border-white/[0.06] text-xs text-[#8a8078] space-y-2">
+                <div className="text-center py-16 bg-white rounded-3xl border border-zinc-200 text-sm text-zinc-600 space-y-3 shadow-lg">
                   <p>No se encontraron platos que coincidan con &ldquo;{busqueda}&rdquo;.</p>
                   <button
                     onClick={() => setBusqueda("")}
-                    className="text-[#c9a84c] underline font-semibold"
+                    className="text-[#e4002b] hover:underline font-bold text-sm"
                   >
                     Ver todas las categorías
                   </button>
@@ -388,50 +358,50 @@ export default function AppMenuClient({
                     return (
                       <div
                         key={plato.id}
-                        className="bg-[#141210] border border-white/[0.06] rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#c9a84c]/40 transition-all duration-300 shadow-lg group p-4 space-y-3"
+                        className="bg-white border-2 border-zinc-100 hover:border-[#e4002b] rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-lg group p-4 space-y-3"
                       >
-                        <div className="relative h-44 -mx-4 -mt-4 mb-2 bg-[#181515] overflow-hidden">
+                        <div className="relative h-48 -mx-4 -mt-4 mb-2 bg-zinc-100 overflow-hidden">
                           <Image
                             src={plato.imagenUrl || "/images/hero-pizza.jpg"}
                             alt={plato.nombre}
                             fill
                             className="object-cover group-hover:scale-105 transition-transform duration-500"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-transparent to-transparent" />
-                          <span className="absolute top-3 left-3 bg-black/80 backdrop-blur-sm border border-white/10 text-white/80 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full">
+                          <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
+                          <span className="absolute top-3 left-3 bg-zinc-950/80 backdrop-blur-md text-white text-[11px] uppercase tracking-wider font-black px-3 py-1 rounded-full">
                             {plato.categoriaNombre}
                           </span>
-                          <span className="absolute top-3 right-3 bg-[#0a0908]/90 border border-[#c9a84c] text-[#c9a84c] font-serif font-bold text-sm px-3 py-1 rounded-full shadow">
+                          <span className="absolute top-3 right-3 bg-[#ffb703] text-zinc-950 font-sans font-black text-sm px-3.5 py-1 rounded-full shadow-lg border border-white">
                             ${Number(plato.precio).toFixed(2)}
                           </span>
                         </div>
 
                         <div className="space-y-1.5 flex-1">
-                          <h3 className="font-serif text-base font-bold text-[#f5f0e8] group-hover:text-[#c9a84c] transition-colors leading-tight">
+                          <h3 className="font-serif text-lg font-black text-zinc-950 group-hover:text-[#e4002b] transition-colors leading-tight">
                             {plato.nombre}
                           </h3>
                           {plato.descripcion && (
-                            <p className="text-xs text-[#8a8078] leading-relaxed line-clamp-2">
+                            <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2 font-medium">
                               {plato.descripcion}
                             </p>
                           )}
                         </div>
 
-                        <div className="pt-2 flex items-center justify-between border-t border-white/[0.04]">
+                        <div className="pt-2 flex items-center justify-between border-t border-zinc-100">
                           {cantEnCarrito > 0 ? (
-                            <div className="flex items-center gap-2 bg-[#0a0908] border border-[#c9a84c]/40 rounded-xl p-1">
+                            <div className="flex items-center gap-2 bg-zinc-100 border border-zinc-200 rounded-xl p-1 shadow-sm">
                               <button
                                 onClick={() => quitarDelCarrito(plato.id)}
-                                className="w-7 h-7 rounded-lg bg-white/[0.06] hover:bg-[#c62828] text-white flex items-center justify-center font-bold text-sm transition-colors"
+                                className="w-8 h-8 rounded-lg bg-white text-zinc-800 flex items-center justify-center font-black text-base transition-colors shadow-sm"
                               >
                                 -
                               </button>
-                              <span className="font-mono font-bold text-xs px-2 text-[#c9a84c]">
+                              <span className="font-mono font-black text-sm px-2 text-[#e4002b]">
                                 {cantEnCarrito}
                               </span>
                               <button
                                 onClick={() => agregarAlCarrito(plato)}
-                                className="w-7 h-7 rounded-lg bg-[#c9a84c] hover:brightness-110 text-[#0a0908] flex items-center justify-center font-bold text-sm transition-colors"
+                                className="w-8 h-8 rounded-lg bg-[#e4002b] hover:bg-[#c70024] text-white flex items-center justify-center font-black text-base transition-colors shadow-sm"
                               >
                                 +
                               </button>
@@ -439,13 +409,13 @@ export default function AppMenuClient({
                           ) : (
                             <button
                               onClick={() => agregarAlCarrito(plato)}
-                              className="px-4 py-2 bg-white/[0.04] hover:bg-[#c9a84c] hover:text-[#0a0908] border border-white/[0.08] text-[#f5f0e8] text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5"
+                              className="px-5 py-2.5 bg-[#e4002b] hover:bg-[#c70024] text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center gap-1.5 shadow-md hover:scale-105"
                             >
                               <span>+</span> Agregar
                             </button>
                           )}
 
-                          <span className="text-xs font-mono font-bold text-[#f5f0e8]">
+                          <span className="text-sm font-mono font-black text-zinc-900">
                             ${(Number(plato.precio) * (cantEnCarrito || 1)).toFixed(2)}
                           </span>
                         </div>
@@ -458,11 +428,11 @@ export default function AppMenuClient({
           ) : categoriaSeleccionada === null ? (
             /* CASO B: SELECCIONAR CATEGORÍA (2 POR FILA CON FOTOS) */
             <div className="space-y-4">
-              <div className="border-b border-white/[0.06] pb-3">
-                <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f0e8]">
+              <div className="border-b border-zinc-200 pb-3">
+                <h1 className="font-serif text-2xl sm:text-3xl font-black text-zinc-950">
                   Explora Nuestro Menú
                 </h1>
-                <p className="text-xs text-[#8a8078] mt-1">
+                <p className="text-xs text-zinc-600 mt-1 font-semibold">
                   Elige una categoría para descubrir nuestras especialidades italianas
                 </p>
               </div>
@@ -480,33 +450,33 @@ export default function AppMenuClient({
                         setCategoriaSeleccionada(cat.id);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
-                      className="group bg-[#141210] border border-white/[0.08] hover:border-[#c9a84c] rounded-2xl sm:rounded-3xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] shadow-2xl flex flex-col justify-between h-40 sm:h-52 md:h-56 relative"
+                      className="group bg-white border-2 border-zinc-100 hover:border-[#e4002b] rounded-3xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.03] shadow-xl flex flex-col justify-between h-44 sm:h-52 md:h-56 relative"
                     >
                       {/* Imagen de Fondo de Portada */}
-                      <div className="absolute inset-0 bg-[#181515]">
+                      <div className="absolute inset-0 bg-zinc-100">
                         <Image
                           src={cat.imagenUrl}
                           alt={cat.nombre}
                           fill
-                          className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-60 group-hover:opacity-75"
+                          className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-90 group-hover:opacity-100"
                         />
                         {/* Gradiente Oscuro para Legibilidad */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0908] via-[#0a0908]/60 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/40 to-transparent" />
                       </div>
 
                       {/* Header de la Tarjeta */}
                       <div className="relative z-10 p-3 sm:p-4 flex items-center justify-between">
-                        <span className="text-[10px] sm:text-xs text-[#c9a84c] font-mono font-bold bg-[#0a0908]/90 border border-[#c9a84c]/50 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full backdrop-blur-sm shadow-md">
+                        <span className="text-[10px] sm:text-xs text-zinc-950 font-black bg-[#ffb703] px-2.5 py-1 rounded-full shadow-md">
                           {totalPlatos} {totalPlatos === 1 ? "plato" : "platos"}
                         </span>
                       </div>
 
                       {/* Footer de la Tarjeta con Título */}
-                      <div className="relative z-10 p-3 sm:p-4 pt-0 space-y-0.5 sm:space-y-1">
-                        <h2 className="font-serif text-base sm:text-xl md:text-2xl font-bold text-[#f5f0e8] group-hover:text-[#c9a84c] transition-colors leading-tight drop-shadow-md line-clamp-1">
+                      <div className="relative z-10 p-3 sm:p-4 pt-0 space-y-1">
+                        <h2 className="font-serif text-lg sm:text-xl md:text-2xl font-black text-white group-hover:text-[#ffb703] transition-colors leading-tight drop-shadow-md line-clamp-1">
                           {cat.nombre}
                         </h2>
-                        <span className="text-[10px] sm:text-xs text-[#c9a84c] group-hover:text-white font-semibold transition-colors flex items-center gap-1">
+                        <span className="text-xs text-white/90 font-bold transition-colors flex items-center gap-1 group-hover:text-[#ffb703]">
                           <span>Ver platos</span>
                           <span className="group-hover:translate-x-1 transition-transform">→</span>
                         </span>
@@ -520,23 +490,23 @@ export default function AppMenuClient({
             /* CASO C: PLATOS DE LA CATEGORÍA SELECCIONADA */
             <div className="space-y-6">
               {/* Barra de Retorno y Título de Categoría */}
-              <div className="bg-[#141210] border border-white/[0.06] rounded-3xl p-4 sm:p-5 shadow-xl flex items-center justify-between gap-4">
+              <div className="bg-white border-2 border-zinc-100 rounded-3xl p-4 sm:p-5 shadow-xl flex items-center justify-between gap-4">
                 <button
                   type="button"
                   onClick={() => {
                     setCategoriaSeleccionada(null);
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="px-4 py-2.5 bg-[#c9a84c] hover:brightness-110 text-[#0a0908] font-bold text-xs rounded-2xl transition-all shadow-md shadow-[#c9a84c]/20 flex items-center gap-1.5 uppercase tracking-wider shrink-0"
+                  className="px-5 py-2.5 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-xs rounded-2xl transition-all shadow-md flex items-center gap-1.5 uppercase tracking-wider shrink-0 hover:scale-105"
                 >
                   <span>←</span> Cambiar de Categoría
                 </button>
 
                 <div className="text-right">
-                  <span className="font-serif text-lg sm:text-xl font-bold text-[#f5f0e8] block">
+                  <span className="font-serif text-lg sm:text-xl font-black text-zinc-950 block">
                     {catActual?.nombre}
                   </span>
-                  <span className="text-xs text-[#8a8078]">
+                  <span className="text-xs font-bold text-[#e4002b]">
                     {catActual?.platos?.length || 0} platos disponibles
                   </span>
                 </div>
@@ -550,47 +520,47 @@ export default function AppMenuClient({
                   return (
                     <div
                       key={plato.id}
-                      className="bg-[#141210] border border-white/[0.05] rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#c9a84c]/40 transition-all duration-300 shadow-lg group p-4 space-y-3"
+                      className="bg-white border-2 border-zinc-100 hover:border-[#e4002b] rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-xl group p-4 space-y-3"
                     >
-                      <div className="relative h-44 -mx-4 -mt-4 mb-2 bg-[#181515] overflow-hidden">
+                      <div className="relative h-48 -mx-4 -mt-4 mb-2 bg-zinc-100 overflow-hidden">
                         <Image
                           src={plato.imagenUrl || "/images/hero-pizza.jpg"}
                           alt={plato.nombre}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-transparent to-transparent" />
-                        <span className="absolute top-3 right-3 bg-[#0a0908]/90 border border-[#c9a84c] text-[#c9a84c] font-serif font-bold text-sm px-3 py-1 rounded-full shadow">
+                        <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
+                        <span className="absolute top-3 right-3 bg-[#ffb703] text-zinc-950 font-sans font-black text-sm px-3.5 py-1 rounded-full shadow-lg border border-white">
                           ${Number(plato.precio).toFixed(2)}
                         </span>
                       </div>
 
                       <div className="space-y-1.5 flex-1">
-                        <h3 className="font-serif text-base font-bold text-[#f5f0e8] group-hover:text-[#c9a84c] transition-colors leading-tight">
+                        <h3 className="font-serif text-lg font-black text-zinc-950 group-hover:text-[#e4002b] transition-colors leading-tight">
                           {plato.nombre}
                         </h3>
                         {plato.descripcion && (
-                          <p className="text-xs text-[#8a8078] leading-relaxed line-clamp-2">
+                          <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2 font-medium">
                             {plato.descripcion}
                           </p>
                         )}
                       </div>
 
-                      <div className="pt-2 flex items-center justify-between border-t border-white/[0.04]">
+                      <div className="pt-2 flex items-center justify-between border-t border-zinc-100">
                         {cantEnCarrito > 0 ? (
-                          <div className="flex items-center gap-2 bg-[#0a0908] border border-[#c9a84c]/40 rounded-xl p-1">
+                          <div className="flex items-center gap-2 bg-zinc-100 border border-zinc-200 rounded-xl p-1 shadow-sm">
                             <button
                               onClick={() => quitarDelCarrito(plato.id)}
-                              className="w-7 h-7 rounded-lg bg-white/[0.06] hover:bg-[#c62828] text-white flex items-center justify-center font-bold text-sm transition-colors"
+                              className="w-8 h-8 rounded-lg bg-white text-zinc-800 flex items-center justify-center font-black text-base transition-colors shadow-sm"
                             >
                               -
                             </button>
-                            <span className="font-mono font-bold text-xs px-2 text-[#c9a84c]">
+                            <span className="font-mono font-black text-sm px-2 text-[#e4002b]">
                               {cantEnCarrito}
                             </span>
                             <button
                               onClick={() => agregarAlCarrito(plato)}
-                              className="w-7 h-7 rounded-lg bg-[#c9a84c] hover:brightness-110 text-[#0a0908] flex items-center justify-center font-bold text-sm transition-colors"
+                              className="w-8 h-8 rounded-lg bg-[#e4002b] hover:bg-[#c70024] text-white flex items-center justify-center font-black text-base transition-colors shadow-sm"
                             >
                               +
                             </button>
@@ -598,13 +568,13 @@ export default function AppMenuClient({
                         ) : (
                           <button
                             onClick={() => agregarAlCarrito(plato)}
-                            className="px-4 py-2 bg-white/[0.04] hover:bg-[#c9a84c] hover:text-[#0a0908] border border-white/[0.08] text-[#f5f0e8] text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5"
+                            className="px-5 py-2.5 bg-[#e4002b] hover:bg-[#c70024] text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center gap-1.5 shadow-md hover:scale-105"
                           >
                             <span>+</span> Agregar
                           </button>
                         )}
 
-                        <span className="text-xs font-mono font-bold text-[#f5f0e8]">
+                        <span className="text-sm font-mono font-black text-zinc-900">
                           ${(Number(plato.precio) * (cantEnCarrito || 1)).toFixed(2)}
                         </span>
                       </div>
@@ -621,7 +591,7 @@ export default function AppMenuClient({
                     setCategoriaSeleccionada(null);
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="px-6 py-3 bg-white/[0.05] hover:bg-white/[0.1] text-[#c9a84c] border border-[#c9a84c]/30 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all"
+                  className="px-6 py-3.5 bg-white hover:bg-[#e4002b] text-[#e4002b] hover:text-white border-2 border-[#e4002b] rounded-2xl text-xs font-black uppercase tracking-wider transition-all shadow-md"
                 >
                   ← Explorar Otra Categoría
                 </button>
@@ -636,22 +606,22 @@ export default function AppMenuClient({
       {/* ========================================================================= */}
       {vista === "resumen" && (
         <main className="max-w-2xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-          <div className="bg-[#141210] border border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-            <div className="border-b border-white/[0.06] pb-4">
-              <h1 className="font-serif text-2xl font-bold text-[#f5f0e8]">
+          <div className="bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div className="border-b border-zinc-100 pb-4">
+              <h1 className="font-serif text-2xl sm:text-3xl font-black text-zinc-950">
                 Confirma tu Pedido
               </h1>
-              <p className="text-xs text-[#8a8078] mt-1">
+              <p className="text-xs text-zinc-500 mt-1 font-semibold">
                 Revisa los platos seleccionados e indícanos dónde servirlo
               </p>
             </div>
 
             {itemsCarrito.length === 0 ? (
               <div className="text-center py-12 space-y-4">
-                <p className="text-xs text-[#8a8078]">Tu pedido está vacío.</p>
+                <p className="text-sm text-zinc-600 font-medium">Tu pedido está vacío.</p>
                 <button
                   onClick={() => cambiarVista("carta")}
-                  className="px-6 py-2.5 bg-[#c9a84c] text-[#0a0908] rounded-2xl font-bold text-xs uppercase"
+                  className="px-6 py-3 bg-[#e4002b] hover:bg-[#c70024] text-white rounded-2xl font-bold text-xs uppercase tracking-wider shadow-lg"
                 >
                   Explorar la Carta
                 </button>
@@ -660,22 +630,22 @@ export default function AppMenuClient({
               <form onSubmit={handleEnviarPedidoFinal} className="space-y-6">
                 {/* Desglose de Platos */}
                 <div className="space-y-3">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#c9a84c]">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-[#e4002b]">
                     Platos en tu Pedido ({totalCantidad})
                   </h3>
-                  <div className="divide-y divide-white/[0.04] bg-[#0a0908] border border-white/[0.06] rounded-2xl p-4">
+                  <div className="divide-y divide-zinc-100 bg-zinc-50 border border-zinc-200 rounded-2xl p-4">
                     {itemsCarrito.map((item) => (
                       <div key={item.plato.id} className="py-3 first:pt-0 last:pb-0 space-y-2">
-                        <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center justify-between text-sm">
                           <div>
-                            <span className="font-bold text-white">
+                            <span className="font-bold text-zinc-900">
                               {item.cantidad}x {item.plato.nombre}
                             </span>
-                            <div className="text-[11px] text-[#8a8078]">
+                            <div className="text-xs text-zinc-500 font-medium">
                               ${Number(item.plato.precio).toFixed(2)} c/u
                             </div>
                           </div>
-                          <span className="font-mono font-bold text-[#c9a84c]">
+                          <span className="font-mono font-black text-[#e4002b]">
                             ${(Number(item.plato.precio) * item.cantidad).toFixed(2)}
                           </span>
                         </div>
@@ -691,7 +661,7 @@ export default function AppMenuClient({
                               [item.plato.id]: e.target.value,
                             })
                           }
-                          className="w-full bg-white/[0.03] border border-white/[0.06] rounded-xl px-3 py-1.5 text-[11px] text-white focus:border-[#c9a84c] focus:outline-none"
+                          className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:border-[#e4002b] focus:outline-none font-medium"
                         />
                       </div>
                     ))}
@@ -700,26 +670,26 @@ export default function AppMenuClient({
 
                 {/* Selección de Modalidad */}
                 <div className="space-y-3">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#c9a84c]">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-[#e4002b]">
                     ¿Dónde lo vas a disfrutar?
                   </h3>
 
                   {isMesaBloqueada ? (
-                    <div className="bg-[#141210] border border-[#c9a84c]/40 rounded-2xl p-3.5 flex items-center justify-between shadow-lg">
+                    <div className="bg-amber-50/70 border-2 border-[#ffb703] rounded-2xl p-4 flex items-center justify-between shadow-sm">
                       <div className="flex items-center gap-3">
-                        <span className="w-9 h-9 rounded-xl bg-[#c9a84c] text-[#0a0908] font-bold text-sm flex items-center justify-center shadow-md shadow-[#c9a84c]/20">
+                        <span className="w-10 h-10 rounded-xl bg-[#ffb703] text-zinc-950 font-black text-base flex items-center justify-center shadow-md">
                           {mesaNum}
                         </span>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-[#f5f0e8]">
+                            <span className="text-sm font-bold text-zinc-900">
                               Consumo en Salón · Mesa {mesaNum}
                             </span>
-                            <span className="text-[10px] bg-[#2e7d32]/20 text-[#2e7d32] border border-[#2e7d32]/40 font-semibold px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] bg-emerald-100 text-[#10b981] border border-emerald-300 font-bold px-2 py-0.5 rounded-full">
                               QR Verificado
                             </span>
                           </div>
-                          <p className="text-[11px] text-[#8a8078] mt-0.5">
+                          <p className="text-xs text-zinc-600 mt-0.5 font-medium">
                             Tu pedido se enviará directamente a esta mesa.
                           </p>
                         </div>
@@ -730,10 +700,10 @@ export default function AppMenuClient({
                       <button
                         type="button"
                         onClick={() => setModalidad("mesa")}
-                        className={`py-3 px-2 rounded-2xl text-xs font-bold border transition-all text-center ${
+                        className={`py-3 px-2 rounded-2xl text-xs font-black border-2 transition-all text-center ${
                           modalidad === "mesa"
-                            ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0908]"
-                            : "bg-[#0a0908] border-white/[0.08] text-[#8a8078]"
+                            ? "bg-[#e4002b] border-[#e4002b] text-white shadow-md"
+                            : "bg-zinc-100 border-zinc-200 text-zinc-700 hover:border-[#e4002b]"
                         }`}
                       >
                         En Mesa
@@ -741,10 +711,10 @@ export default function AppMenuClient({
                       <button
                         type="button"
                         onClick={() => setModalidad("llevar")}
-                        className={`py-3 px-2 rounded-2xl text-xs font-bold border transition-all text-center ${
+                        className={`py-3 px-2 rounded-2xl text-xs font-black border-2 transition-all text-center ${
                           modalidad === "llevar"
-                            ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0908]"
-                            : "bg-[#0a0908] border-white/[0.08] text-[#8a8078]"
+                            ? "bg-[#e4002b] border-[#e4002b] text-white shadow-md"
+                            : "bg-zinc-100 border-zinc-200 text-zinc-700 hover:border-[#e4002b]"
                         }`}
                       >
                         Para Llevar
@@ -752,10 +722,10 @@ export default function AppMenuClient({
                       <button
                         type="button"
                         onClick={() => setModalidad("delivery")}
-                        className={`py-3 px-2 rounded-2xl text-xs font-bold border transition-all text-center ${
+                        className={`py-3 px-2 rounded-2xl text-xs font-black border-2 transition-all text-center ${
                           modalidad === "delivery"
-                            ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0908]"
-                            : "bg-[#0a0908] border-white/[0.08] text-[#8a8078]"
+                            ? "bg-[#e4002b] border-[#e4002b] text-white shadow-md"
+                            : "bg-zinc-100 border-zinc-200 text-zinc-700 hover:border-[#e4002b]"
                         }`}
                       >
                         Delivery
@@ -769,11 +739,11 @@ export default function AppMenuClient({
                   {modalidad === "mesa" && (
                     <div className="space-y-1.5 sm:col-span-2">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-semibold text-[#c9a84c] uppercase">
+                        <label className="text-xs font-black text-[#e4002b] uppercase">
                           Número de Mesa *
                         </label>
                         {isMesaBloqueada && (
-                          <span className="text-[10px] text-[#c9a84c] font-medium flex items-center gap-1">
+                          <span className="text-xs text-[#e4002b] font-bold flex items-center gap-1">
                             <span>🔒</span> Fijo por Código QR
                           </span>
                         )}
@@ -788,10 +758,10 @@ export default function AppMenuClient({
                             if (!isMesaBloqueada) setMesaNum(e.target.value);
                           }}
                           placeholder="Ej. 5"
-                          className={`w-full rounded-xl px-4 py-2.5 text-xs focus:outline-none transition-all ${
+                          className={`w-full rounded-2xl px-4 py-3.5 text-sm focus:outline-none transition-all font-bold ${
                             isMesaBloqueada
-                              ? "bg-[#141210] border border-[#c9a84c]/40 text-[#c9a84c] font-bold cursor-not-allowed select-none pl-4 pr-10 shadow-inner"
-                              : "bg-[#0a0908] border border-white/[0.08] text-white focus:border-[#c9a84c]"
+                              ? "bg-zinc-100 border-2 border-zinc-300 text-zinc-800 cursor-not-allowed select-none pl-4 pr-10 shadow-inner"
+                              : "bg-zinc-50 border-2 border-zinc-200 text-zinc-900 focus:border-[#e4002b]"
                           }`}
                         />
                         {isMesaBloqueada && (
@@ -804,7 +774,7 @@ export default function AppMenuClient({
                   )}
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-[#c9a84c] uppercase">
+                    <label className="text-xs font-black text-[#e4002b] uppercase">
                       Tu Nombre *
                     </label>
                     <input
@@ -813,12 +783,12 @@ export default function AppMenuClient({
                       value={clienteNombre}
                       onChange={(e) => setClienteNombre(e.target.value)}
                       placeholder="Ej. Juan Pérez"
-                      className="w-full bg-[#0a0908] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white focus:border-[#c9a84c] focus:outline-none"
+                      className="w-full bg-zinc-50 border-2 border-zinc-200 rounded-2xl px-4 py-3.5 text-sm text-zinc-900 focus:border-[#e4002b] focus:outline-none font-semibold"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-[#c9a84c] uppercase">
+                    <label className="text-xs font-black text-[#e4002b] uppercase">
                       Teléfono / WhatsApp
                     </label>
                     <input
@@ -826,13 +796,13 @@ export default function AppMenuClient({
                       value={clienteTelefono}
                       onChange={(e) => setClienteTelefono(e.target.value)}
                       placeholder="0991234567"
-                      className="w-full bg-[#0a0908] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white focus:border-[#c9a84c] focus:outline-none"
+                      className="w-full bg-zinc-50 border-2 border-zinc-200 rounded-2xl px-4 py-3.5 text-sm text-zinc-900 focus:border-[#e4002b] focus:outline-none font-semibold"
                     />
                   </div>
 
                   {modalidad === "delivery" && (
                     <div className="space-y-1.5 sm:col-span-2">
-                      <label className="text-[11px] font-semibold text-[#c9a84c] uppercase">
+                      <label className="text-xs font-black text-[#e4002b] uppercase">
                         Dirección de Entrega *
                       </label>
                       <input
@@ -841,20 +811,19 @@ export default function AppMenuClient({
                         value={direccion}
                         onChange={(e) => setDireccion(e.target.value)}
                         placeholder="Calle principal, número y referencia..."
-                        className="w-full bg-[#0a0908] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white focus:border-[#c9a84c] focus:outline-none"
+                        className="w-full bg-zinc-50 border-2 border-zinc-200 rounded-2xl px-4 py-3.5 text-sm text-zinc-900 focus:border-[#e4002b] focus:outline-none font-semibold"
                       />
                     </div>
                   )}
 
-
                   <div className="space-y-1.5 sm:col-span-2">
-                    <label className="text-[11px] font-semibold text-[#c9a84c] uppercase">
+                    <label className="text-xs font-black text-[#e4002b] uppercase">
                       Método de Pago
                     </label>
                     <select
                       value={metodoPago}
                       onChange={(e) => setMetodoPago(e.target.value)}
-                      className="w-full bg-[#0a0908] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white focus:border-[#c9a84c] focus:outline-none"
+                      className="w-full bg-zinc-50 border-2 border-zinc-200 rounded-2xl px-4 py-3.5 text-sm text-zinc-900 focus:border-[#e4002b] focus:outline-none font-semibold"
                     >
                       <option value="Efectivo">Efectivo</option>
                       <option value="Transferencia">Transferencia Bancaria</option>
@@ -865,23 +834,23 @@ export default function AppMenuClient({
                 </div>
 
                 {/* Resumen de Totales */}
-                <div className="bg-[#0a0908] border border-white/[0.06] rounded-2xl p-4 space-y-1.5 text-xs">
-                  <div className="flex justify-between text-[#8a8078]">
+                <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 space-y-2 text-sm font-semibold">
+                  <div className="flex justify-between text-zinc-600">
                     <span>Subtotal (sin impuestos):</span>
                     <span>${subtotal15.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between text-[#8a8078]">
+                  <div className="flex justify-between text-zinc-600">
                     <span>IVA (15%):</span>
                     <span>${iva15.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between text-base font-bold text-[#c9a84c] pt-2 border-t border-white/[0.06]">
+                  <div className="flex justify-between text-xl font-black text-[#e4002b] pt-2 border-t border-zinc-200">
                     <span>Total a Pagar:</span>
                     <span>${totalPrecio.toFixed(2)}</span>
                   </div>
                 </div>
 
                 {errorEnvio && (
-                  <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400">
+                  <div className="p-3 bg-red-100 border-2 border-red-300 rounded-xl text-sm font-bold text-red-700">
                     {errorEnvio}
                   </div>
                 )}
@@ -889,7 +858,7 @@ export default function AppMenuClient({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-4 bg-[#c9a84c] hover:brightness-110 text-[#0a0908] font-bold text-sm uppercase tracking-wider rounded-2xl shadow-xl transition-all disabled:opacity-50"
+                  className="w-full py-4 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-sm uppercase tracking-wider rounded-2xl shadow-[0_8px_25px_rgba(228,0,43,0.4)] transition-all disabled:opacity-50 hover:scale-[1.02]"
                 >
                   {isSubmitting ? "Enviando a Cocina..." : `Confirmar y Enviar Pedido · $${totalPrecio.toFixed(2)}`}
                 </button>
@@ -900,53 +869,53 @@ export default function AppMenuClient({
       )}
 
       {/* ========================================================================= */}
-      {/* BARRA FLOTANTE DEL CARRITO (SIEMPRE ACCESIBLE EN VISTA CARTA)            */}
+      {/* BARRA FLOTANTE DEL CARRITO (ESTILO KFC / FAST-CASUAL VIBRANTE)            */}
       {/* ========================================================================= */}
       {vista === "carta" && totalCantidad > 0 && (
         <div className="fixed bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 sm:w-96 z-50 animate-slideUp">
           <button
             onClick={() => cambiarVista("resumen")}
-            className="w-full bg-[#c9a84c] hover:brightness-110 text-[#0a0908] p-4 rounded-3xl shadow-2xl flex items-center justify-between font-bold text-sm transition-all"
+            className="w-full bg-[#e4002b] hover:bg-[#c70024] text-white p-4 rounded-3xl shadow-[0_10px_35px_rgba(228,0,43,0.6)] flex items-center justify-between font-black text-base transition-all transform hover:scale-[1.03]"
           >
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-full bg-[#0a0908] text-[#c9a84c] flex items-center justify-center text-xs">
+            <div className="flex items-center gap-3">
+              <span className="w-8 h-8 rounded-full bg-[#ffb703] text-zinc-950 flex items-center justify-center text-xs font-black shadow-md">
                 {totalCantidad}
               </span>
               <span>Ver Pedido</span>
             </div>
-            <span className="font-mono text-base">${totalPrecio.toFixed(2)} →</span>
+            <span className="font-mono text-lg font-black bg-black/20 px-3 py-1 rounded-full">${totalPrecio.toFixed(2)} →</span>
           </button>
         </div>
       )}
 
       {/* POPUP DE PEDIDO CONFIRMADO */}
       {pedidoConfirmado && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141210] border border-[#c9a84c]/40 rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 text-center shadow-2xl animate-scaleUp">
-            <div className="w-16 h-16 rounded-full bg-[#2e7d32]/20 border border-[#2e7d32]/40 text-[#2e7d32] text-2xl flex items-center justify-center mx-auto">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white border-2 border-[#10b981] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 text-center shadow-2xl animate-scaleUp">
+            <div className="w-16 h-16 rounded-full bg-emerald-100 text-[#10b981] text-3xl font-black flex items-center justify-center mx-auto shadow-md">
               ✓
             </div>
             <div className="space-y-1">
-              <h2 className="font-serif text-2xl font-bold text-[#f5f0e8]">
+              <h2 className="font-serif text-2xl font-black text-zinc-950">
                 ¡Pedido #{pedidoConfirmado.id} Enviado!
               </h2>
-              <p className="text-xs text-[#8a8078]">
+              <p className="text-xs text-zinc-600 font-medium">
                 Tu comanda ya entró directamente a la cocina de Roma Pizzería.
               </p>
             </div>
-            <div className="bg-[#0a0908] p-4 rounded-2xl border border-white/[0.06] text-xs space-y-1 text-left">
+            <div className="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 text-sm space-y-2 text-left">
               <div className="flex justify-between">
-                <span className="text-[#8a8078]">Destino:</span>
-                <span className="font-bold text-white">{pedidoConfirmado.modalidad}</span>
+                <span className="text-zinc-500 font-medium">Destino:</span>
+                <span className="font-bold text-zinc-900">{pedidoConfirmado.modalidad}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#8a8078]">Total:</span>
-                <span className="font-bold text-[#c9a84c]">${pedidoConfirmado.total}</span>
+                <span className="text-zinc-500 font-medium">Total:</span>
+                <span className="font-black text-[#e4002b]">${pedidoConfirmado.total}</span>
               </div>
             </div>
             <button
               onClick={() => setPedidoConfirmado(null)}
-              className="w-full py-3 bg-[#c9a84c] text-[#0a0908] font-bold text-xs uppercase tracking-wider rounded-xl"
+              className="w-full py-3.5 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition-colors"
             >
               Entendido
             </button>

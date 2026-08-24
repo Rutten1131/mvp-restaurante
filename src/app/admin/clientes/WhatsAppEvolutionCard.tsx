@@ -84,26 +84,26 @@ export default function WhatsAppEvolutionCard() {
   const estaConectado = estado === "open";
 
   return (
-    <div className="bg-[#141210] border border-white/[0.08] rounded-3xl p-6 shadow-xl flex flex-col justify-between space-y-4">
-      <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+    <div className="bg-white border-2 border-zinc-100 rounded-3xl p-6 shadow-xl flex flex-col justify-between space-y-4">
+      <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
         <div className="flex items-center gap-2">
-          <span className="p-1.5 bg-[#2e7d32]/15 text-[#2e7d32] rounded-lg">
+          <span className="p-1.5 bg-emerald-50 text-[#10b981] rounded-xl">
             <IcPhone className="w-4 h-4" />
           </span>
-          <h2 className="font-serif text-base sm:text-lg font-bold text-[#f5f0e8]">
+          <h2 className="font-serif text-base sm:text-lg font-black text-zinc-950">
             Alertas WhatsApp (Evolution API)
           </h2>
         </div>
 
         <div className="flex items-center gap-2">
           {estaConectado ? (
-            <span className="px-2.5 py-1 rounded-xl bg-[#2e7d32]/20 border border-[#2e7d32]/40 text-[#2e7d32] font-bold text-[11px] flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#2e7d32] animate-pulse" />
+            <span className="px-2.5 py-1 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold text-[11px] flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Conectado</span>
             </span>
           ) : (
-            <span className="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-[11px] flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+            <span className="px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-800 font-bold text-[11px] flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
               <span>Escanear QR</span>
             </span>
           )}
@@ -115,7 +115,7 @@ export default function WhatsAppEvolutionCard() {
               cargarQR();
             }}
             title="Actualizar"
-            className="p-1.5 bg-white/[0.04] hover:bg-white/[0.08] text-white rounded-lg border border-white/[0.08] transition-colors text-xs"
+            className="p-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-xl border border-zinc-300 transition-colors text-xs"
           >
             <IcRefresh className="w-3.5 h-3.5" />
           </button>
@@ -123,9 +123,9 @@ export default function WhatsAppEvolutionCard() {
       </div>
 
       {!estaConectado ? (
-        <div className="flex flex-col sm:flex-row items-center gap-4 bg-black/40 p-4 rounded-2xl border border-white/[0.06]">
-          <div className="flex-1 space-y-1.5 text-xs text-[#8a8078]">
-            <span className="text-[11px] font-bold text-[#c9a84c] uppercase tracking-wider block">
+        <div className="flex flex-col sm:flex-row items-center gap-4 bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
+          <div className="flex-1 space-y-1.5 text-xs text-zinc-600 font-medium">
+            <span className="text-[11px] font-black text-[#e4002b] uppercase tracking-wider block">
               Vincular Dispositivo
             </span>
             <p className="leading-relaxed">
@@ -133,9 +133,9 @@ export default function WhatsAppEvolutionCard() {
             </p>
           </div>
 
-          <div className="p-2 bg-white rounded-xl shadow-lg flex flex-col items-center justify-center shrink-0">
+          <div className="p-2 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col items-center justify-center shrink-0">
             {cargandoQR ? (
-              <div className="w-28 h-28 flex items-center justify-center text-[11px] text-black/60">
+              <div className="w-28 h-28 flex items-center justify-center text-[11px] text-zinc-500">
                 Generando...
               </div>
             ) : qrBase64 ? (
@@ -149,25 +149,25 @@ export default function WhatsAppEvolutionCard() {
               <button
                 type="button"
                 onClick={cargarQR}
-                className="w-28 h-28 flex flex-col items-center justify-center gap-1 text-[11px] text-black/80 font-bold hover:bg-black/5 rounded-lg"
+                className="w-28 h-28 flex flex-col items-center justify-center gap-1 text-[11px] text-zinc-800 font-bold hover:bg-zinc-100 rounded-lg"
               >
-                <IcQrCode className="w-6 h-6" />
+                <IcQrCode className="w-6 h-6 text-[#e4002b]" />
                 <span>Generar QR</span>
               </button>
             )}
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between gap-3 bg-[#2e7d32]/10 border border-[#2e7d32]/30 p-3.5 rounded-2xl">
-          <span className="text-xs font-bold text-white flex items-center gap-1.5">
-            <IcCheck className="w-4 h-4 text-[#2e7d32]" /> Instancia activa y lista
+        <div className="flex items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl">
+          <span className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+            <IcCheck className="w-4 h-4 text-emerald-600" /> Instancia activa y lista
           </span>
 
           <button
             type="button"
             onClick={handleEnviarPrueba}
             disabled={isPending}
-            className="px-3.5 py-1.5 bg-[#2e7d32] hover:bg-[#388e3c] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-1.5 disabled:opacity-50"
+            className="px-3.5 py-1.5 bg-[#10b981] hover:bg-[#059669] text-white font-black text-xs rounded-xl shadow-md transition-all flex items-center gap-1.5 disabled:opacity-50"
           >
             <IcSend className="w-3 h-3" />
             <span>{isPending ? "Enviando..." : "Mensaje de Prueba"}</span>
@@ -176,7 +176,7 @@ export default function WhatsAppEvolutionCard() {
       )}
 
       {mensajePrueba && (
-        <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white flex items-center gap-2 animate-fadeIn">
+        <div className="p-2.5 rounded-xl bg-zinc-100 border border-zinc-200 text-xs text-zinc-900 font-medium flex items-center gap-2 animate-fadeIn">
           <span>{mensajePrueba}</span>
         </div>
       )}

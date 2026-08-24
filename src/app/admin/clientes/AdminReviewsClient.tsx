@@ -127,24 +127,24 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
   return (
     <div className="space-y-5">
       {/* Controles de Filtro & Exportación */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-black/40 p-3 rounded-2xl border border-white/[0.05]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-50 p-3 rounded-2xl border border-zinc-200">
         <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
           <button
             onClick={() => setFiltro("todas")}
-            className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+            className={`px-3 py-1.5 rounded-xl font-bold transition-all ${
               filtro === "todas"
-                ? "bg-[#c9a84c] text-[#0a0908] font-bold shadow-sm"
-                : "bg-white/5 text-[#8a8078] hover:text-white"
+                ? "bg-[#e4002b] text-white shadow-sm"
+                : "bg-white text-zinc-600 border border-zinc-200 hover:text-zinc-950"
             }`}
           >
             Todas ({resenas.length})
           </button>
           <button
             onClick={() => setFiltro("encuestas")}
-            className={`px-3 py-1.5 rounded-xl font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
               filtro === "encuestas"
-                ? "bg-[#c9a84c] text-[#0a0908] font-bold shadow-sm"
-                : "bg-white/5 text-[#8a8078] hover:text-white"
+                ? "bg-[#e4002b] text-white shadow-sm"
+                : "bg-white text-zinc-600 border border-zinc-200 hover:text-zinc-950"
             }`}
           >
             <IcGift className="w-3.5 h-3.5" />
@@ -152,10 +152,10 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
           </button>
           <button
             onClick={() => setFiltro("rapidas")}
-            className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+            className={`px-3 py-1.5 rounded-xl font-bold transition-all ${
               filtro === "rapidas"
-                ? "bg-[#c9a84c] text-[#0a0908] font-bold shadow-sm"
-                : "bg-white/5 text-[#8a8078] hover:text-white"
+                ? "bg-[#e4002b] text-white shadow-sm"
+                : "bg-white text-zinc-600 border border-zinc-200 hover:text-zinc-950"
             }`}
           >
             Opiniones Rápidas ({resenas.filter((r) => !r.platFavorito).length})
@@ -164,15 +164,15 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
 
         <button
           onClick={descargarCSV}
-          className="inline-flex items-center justify-center gap-2 bg-[#c9a84c]/15 hover:bg-[#c9a84c]/25 text-[#c9a84c] border border-[#c9a84c]/30 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm shrink-0"
+          className="inline-flex items-center justify-center gap-2 bg-[#10b981] hover:bg-[#059669] text-white px-4 py-2 rounded-xl text-xs font-black transition-all shadow-md shrink-0"
         >
           <IcDownload className="w-3.5 h-3.5" />
-          <span>Descargar Todo (CSV / Excel con Encuestas)</span>
+          <span>Descargar Todo (CSV / Excel)</span>
         </button>
       </div>
 
       {filtradas.length === 0 ? (
-        <div className="text-center py-12 text-[#8a8078] text-xs bg-black/20 rounded-2xl border border-white/5">
+        <div className="text-center py-12 text-zinc-500 text-xs bg-zinc-50 rounded-2xl border border-zinc-200 font-medium">
           No hay registros en esta categoría todavía.
         </div>
       ) : (
@@ -183,17 +183,17 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
               <div
                 key={r.id}
                 onClick={() => setDetalleSeleccionado(r)}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer hover:scale-[1.01] relative group ${
+                className={`p-4 rounded-2xl border-2 transition-all cursor-pointer hover:scale-[1.01] relative group bg-white shadow-sm ${
                   tieneEncuesta
-                    ? "bg-[#141210] border-[#c9a84c]/30 hover:border-[#c9a84c]"
+                    ? "border-red-100 hover:border-[#e4002b]"
                     : r.calificacion === 5
-                    ? "bg-[#0f1410] border-emerald-500/20 hover:border-emerald-500/40"
-                    : "bg-[#17110e] border-amber-500/20 hover:border-amber-500/40"
+                    ? "border-emerald-100 hover:border-emerald-500"
+                    : "border-amber-100 hover:border-amber-500"
                 }`}
               >
                 {/* Header de la tarjeta */}
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex text-xs text-amber-400 gap-0.5">
+                  <div className="flex text-xs text-[#ffb703] gap-0.5">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <IcStar key={i} filled={i < r.calificacion} className="w-3.5 h-3.5" />
                     ))}
@@ -201,15 +201,15 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
 
                   <div className="flex items-center gap-1.5">
                     {tieneEncuesta && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#c9a84c]/20 text-[#c9a84c] border border-[#c9a84c]/30 flex items-center gap-1">
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-50 text-[#e4002b] border border-red-200 flex items-center gap-1">
                         <IcGift className="w-2.5 h-2.5" /> Encuesta
                       </span>
                     )}
                     <span
-                      className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                      className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                         r.calificacion === 5
-                          ? "bg-emerald-500/20 text-emerald-400"
-                          : "bg-amber-500/20 text-amber-400"
+                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                          : "bg-amber-100 text-amber-800 border border-amber-300"
                       }`}
                     >
                       {r.calificacion === 5 ? "5 Estrellas" : `${r.calificacion} Estrellas`}
@@ -218,45 +218,45 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
                 </div>
 
                 {/* Comentario principal */}
-                <p className="text-xs text-[#f5f0e8] italic mb-3 min-h-[32px] line-clamp-2">
+                <p className="text-xs text-zinc-800 font-medium italic mb-3 min-h-[32px] line-clamp-2">
                   "{r.comentario || r.sugerencias || (r.calificacion === 5 ? "¡Excelente servicio y comida!" : "Sin comentario adicional")}"
                 </p>
 
                 {/* Respuestas clave de la encuesta en miniatura */}
                 {tieneEncuesta && (
-                  <div className="bg-black/40 border border-white/5 rounded-xl p-2.5 mb-3 space-y-1 text-[11px]">
+                  <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 mb-3 space-y-1 text-[11px]">
                     {r.platFavorito && (
-                      <div className="text-[#c9a84c] flex items-center justify-between">
-                        <span className="text-[#8a8078]">Plato favorito:</span>
-                        <strong className="text-white truncate max-w-[140px]">{r.platFavorito}</strong>
+                      <div className="text-zinc-900 flex items-center justify-between">
+                        <span className="text-zinc-500 font-medium">Plato favorito:</span>
+                        <strong className="text-[#e4002b] truncate max-w-[140px] font-black">{r.platFavorito}</strong>
                       </div>
                     )}
                     {r.frecuenciaVisita && (
-                      <div className="text-[#8a8078] flex items-center justify-between">
+                      <div className="text-zinc-500 flex items-center justify-between font-medium">
                         <span>Frecuencia:</span>
-                        <span className="text-white/80">{r.frecuenciaVisita}</span>
+                        <span className="text-zinc-900 font-semibold">{r.frecuenciaVisita}</span>
                       </div>
                     )}
                     {r.comoNosConocio && (
-                      <div className="text-[#8a8078] flex items-center justify-between">
+                      <div className="text-zinc-500 flex items-center justify-between font-medium">
                         <span>Conoció por:</span>
-                        <span className="text-white/80">{r.comoNosConocio}</span>
+                        <span className="text-zinc-900 font-semibold">{r.comoNosConocio}</span>
                       </div>
                     )}
                   </div>
                 )}
 
                 {/* Footer con datos del cliente y botón ver */}
-                <div className="flex items-center justify-between text-[11px] text-[#8a8078] border-t border-white/5 pt-2">
+                <div className="flex items-center justify-between text-[11px] text-zinc-500 border-t border-zinc-100 pt-2 font-medium">
                   <div>
-                    <span className="font-semibold text-white/90 block">
+                    <span className="font-bold text-zinc-900 block">
                       {r.clienteNombre || "Cliente Roma"}
                     </span>
                     {r.clienteTelefono && (
-                      <span className="text-[10px] font-mono text-[#8a8078]">{r.clienteTelefono}</span>
+                      <span className="text-[10px] font-mono text-zinc-500">{r.clienteTelefono}</span>
                     )}
                   </div>
-                  <span className="text-[10px] text-[#c9a84c] group-hover:underline flex items-center gap-1">
+                  <span className="text-[10px] text-[#e4002b] font-bold group-hover:underline flex items-center gap-1">
                     Ver respuestas →
                   </span>
                 </div>
@@ -268,18 +268,18 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
 
       {/* MODAL DE DETALLE COMPLETO DE RESPUESTAS DE LA ENCUESTA */}
       {detalleSeleccionado && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#141210] border border-[#c9a84c]/40 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-6 animate-fadeIn">
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-6 animate-fadeIn">
             {/* Header del Modal */}
-            <div className="flex items-start justify-between border-b border-white/[0.08] pb-4">
+            <div className="flex items-start justify-between border-b border-zinc-100 pb-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#c9a84c]">
+                <span className="text-[10px] font-black uppercase tracking-widest text-[#e4002b]">
                   {detalleSeleccionado.platFavorito ? "Encuesta de Fidelización (Opción A)" : "Calificación del Servicio"}
                 </span>
-                <h3 className="font-serif text-2xl font-bold text-[#f5f0e8]">
+                <h3 className="font-serif text-2xl font-black text-zinc-950">
                   {detalleSeleccionado.clienteNombre || "Cliente Roma"}
                 </h3>
-                <div className="flex items-center gap-3 text-xs text-[#8a8078] mt-1 font-mono">
+                <div className="flex items-center gap-3 text-xs text-zinc-500 mt-1 font-mono font-semibold">
                   {detalleSeleccionado.clienteTelefono && (
                     <span>Tel: {detalleSeleccionado.clienteTelefono}</span>
                   )}
@@ -291,17 +291,17 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
 
               <button
                 onClick={() => setDetalleSeleccionado(null)}
-                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors"
+                className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 transition-colors"
               >
                 <IcX className="w-4 h-4" />
               </button>
             </div>
 
             {/* Calificación en Estrellas */}
-            <div className="bg-black/50 border border-white/5 rounded-2xl p-4 flex items-center justify-between">
+            <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 flex items-center justify-between">
               <div>
-                <span className="text-xs text-[#8a8078] block">Calificación otorgada:</span>
-                <div className="flex text-amber-400 gap-1 mt-1">
+                <span className="text-xs text-zinc-500 block font-medium">Calificación otorgada:</span>
+                <div className="flex text-[#ffb703] gap-1 mt-1">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <IcStar
                       key={i}
@@ -312,10 +312,10 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
                 </div>
               </div>
               <span
-                className={`px-3 py-1 rounded-xl text-xs font-bold uppercase ${
+                className={`px-3 py-1 rounded-xl text-xs font-black uppercase ${
                   detalleSeleccionado.calificacion === 5
-                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                    : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                    : "bg-amber-100 text-amber-800 border border-amber-300"
                 }`}
               >
                 {detalleSeleccionado.calificacion === 5 ? "5 Estrellas (Google)" : `${detalleSeleccionado.calificacion} Estrellas (Privada)`}
@@ -323,51 +323,51 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
             </div>
 
             {/* Preguntas y Respuestas de la Encuesta */}
-            <div className="space-y-3 text-xs">
-              <h4 className="font-semibold text-white uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                <IcClipboard className="w-3.5 h-3.5 text-[#c9a84c]" /> Respuestas del Formulario:
+            <div className="space-y-3 text-xs font-medium">
+              <h4 className="font-black text-zinc-950 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                <IcClipboard className="w-3.5 h-3.5 text-[#e4002b]" /> Respuestas del Formulario:
               </h4>
 
-              <div className="bg-black/40 border border-white/5 rounded-2xl p-4 space-y-3">
+              <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <span className="text-[#8a8078] text-[11px] block">Plato Favorito:</span>
-                    <strong className="text-white text-xs">
+                    <span className="text-zinc-500 text-[11px] block">Plato Favorito:</span>
+                    <strong className="text-zinc-900 text-xs font-bold">
                       {detalleSeleccionado.platFavorito || "No especificado"}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-[#8a8078] text-[11px] block">Frecuencia de Visita:</span>
-                    <strong className="text-white text-xs">
+                    <span className="text-zinc-500 text-[11px] block">Frecuencia de Visita:</span>
+                    <strong className="text-zinc-900 text-xs font-bold">
                       {detalleSeleccionado.frecuenciaVisita || "No especificado"}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-[#8a8078] text-[11px] block">¿Cómo nos conoció?:</span>
-                    <strong className="text-white text-xs">
+                    <span className="text-zinc-500 text-[11px] block">¿Cómo nos conoció?:</span>
+                    <strong className="text-zinc-900 text-xs font-bold">
                       {detalleSeleccionado.comoNosConocio || "No especificado"}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-[#8a8078] text-[11px] block">Ocasión de Visita:</span>
-                    <strong className="text-white text-xs">
+                    <span className="text-zinc-500 text-[11px] block">Ocasión de Visita:</span>
+                    <strong className="text-zinc-900 text-xs font-bold">
                       {detalleSeleccionado.ocasionVisita || "No especificado"}
                     </strong>
                   </div>
                 </div>
 
-                <div className="border-t border-white/5 pt-3">
-                  <span className="text-[#8a8078] text-[11px] block">¿Nos recomendaría con amigos o familia?:</span>
-                  <strong className="text-emerald-400 flex items-center gap-1 mt-0.5">
+                <div className="border-t border-zinc-200 pt-3">
+                  <span className="text-zinc-500 text-[11px] block">¿Nos recomendaría con amigos o familia?:</span>
+                  <strong className="text-emerald-700 flex items-center gap-1 mt-0.5 font-bold">
                     <IcCheck className="w-3.5 h-3.5" />
                     {detalleSeleccionado.nosRecomendaria === false ? "No" : "Sí, definitivamente"}
                   </strong>
                 </div>
 
                 {(detalleSeleccionado.comentario || detalleSeleccionado.sugerencias) && (
-                  <div className="border-t border-white/5 pt-3">
-                    <span className="text-[#8a8078] text-[11px] block">Comentarios / Sugerencias:</span>
-                    <p className="text-white/90 italic mt-1 bg-black/30 p-2.5 rounded-xl border border-white/5">
+                  <div className="border-t border-zinc-200 pt-3">
+                    <span className="text-zinc-500 text-[11px] block">Comentarios / Sugerencias:</span>
+                    <p className="text-zinc-800 italic mt-1 bg-white p-2.5 rounded-xl border border-zinc-200 font-medium">
                       "{detalleSeleccionado.comentario || detalleSeleccionado.sugerencias}"
                     </p>
                   </div>
@@ -376,20 +376,20 @@ export default function AdminReviewsClient({ resenas }: AdminReviewsClientProps)
             </div>
 
             {/* Footer con WhatsApp */}
-            <div className="flex gap-3 border-t border-white/[0.08] pt-4">
+            <div className="flex gap-3 border-t border-zinc-100 pt-4">
               {detalleSeleccionado.clienteTelefono ? (
                 <a
                   href={`https://wa.me/${detalleSeleccionado.clienteTelefono.replace(/\D/g, "")}?text=Hola%20${encodeURIComponent(detalleSeleccionado.clienteNombre || "")},%20gracias%20por%20visitarnos%20en%20Roma%20Restaurante%20Pizzer%C3%ADa!`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-3 bg-[#2e7d32] hover:bg-[#388e3c] text-white font-bold text-xs rounded-xl transition-all text-center flex items-center justify-center gap-2"
+                  className="flex-1 py-3 bg-[#10b981] hover:bg-[#059669] text-white font-black text-xs rounded-xl transition-all text-center flex items-center justify-center gap-2 shadow-md"
                 >
                   <span>Contactar por WhatsApp</span>
                 </a>
               ) : null}
               <button
                 onClick={() => setDetalleSeleccionado(null)}
-                className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl transition-all"
+                className="px-6 py-3 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold text-xs rounded-xl transition-all"
               >
                 Cerrar
               </button>

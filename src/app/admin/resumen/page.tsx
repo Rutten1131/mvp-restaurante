@@ -39,22 +39,20 @@ export default async function AdminResumenPage() {
   const data = await getDashboardData();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-8 bg-zinc-50 text-zinc-900">
       {/* 1. Header & Live Status Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#141210] border border-white/[0.06] rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#c62828]/10 rounded-full blur-3xl pointer-events-none" />
-        
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
         <div className="space-y-2 relative z-10">
           <div className="flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#2e7d32] animate-pulse" />
-            <span className="text-[11px] uppercase tracking-widest text-[#c9a84c] font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] animate-pulse" />
+            <span className="text-[11px] uppercase tracking-widest text-[#e4002b] font-black">
               Sistema Operativo · En Vivo
             </span>
           </div>
-          <h1 className="font-serif text-2xl sm:text-4xl font-bold text-[#f5f0e8]">
+          <h1 className="font-serif text-2xl sm:text-4xl font-black text-zinc-950">
             Resumen General del Restaurante
           </h1>
-          <p className="text-xs text-[#8a8078]">
+          <p className="text-xs text-zinc-600 font-medium">
             Visión global del restaurante: ventas totales, comanda en curso, clientes registrados y stock de insumos.
           </p>
         </div>
@@ -63,97 +61,97 @@ export default async function AdminResumenPage() {
       {/* 2. Tarjetas de Métricas (5 Columnas Completas) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         {/* Métrica 1: Ventas / Ingresos */}
-        <div className="bg-[#141210] border border-white/[0.06] rounded-2xl p-4 sm:p-5 space-y-1.5 hover:border-[#c9a84c]/40 transition-colors">
+        <div className="bg-white border-2 border-zinc-100 rounded-3xl p-4 sm:p-5 space-y-1.5 hover:border-[#e4002b] transition-all shadow-md">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold text-[#8a8078] uppercase tracking-wider">
+            <span className="text-[10px] font-black text-zinc-500 uppercase tracking-wider">
               Ventas Totales
             </span>
-            <span className="p-1.5 bg-[#2e7d32]/10 text-[#2e7d32] rounded-lg">
+            <span className="p-1.5 bg-emerald-50 text-[#10b981] rounded-xl">
               <IcDollar className="w-4 h-4" />
             </span>
           </div>
-          <p className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f0e8]">
+          <p className="font-serif text-2xl sm:text-3xl font-black text-zinc-950">
             ${data.ingresosTotales.toFixed(2)}
           </p>
-          <span className="text-[10px] text-[#2e7d32] block font-medium">
+          <span className="text-[10px] text-emerald-600 block font-bold">
             Registrado en comandas
           </span>
         </div>
 
         {/* Métrica 2: Comandas Activas */}
-        <div className="bg-[#141210] border border-white/[0.06] rounded-2xl p-4 sm:p-5 space-y-1.5 hover:border-[#c9a84c]/40 transition-colors">
+        <div className="bg-white border-2 border-zinc-100 rounded-3xl p-4 sm:p-5 space-y-1.5 hover:border-[#e4002b] transition-all shadow-md">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold text-[#8a8078] uppercase tracking-wider">
+            <span className="text-[10px] font-black text-zinc-500 uppercase tracking-wider">
               Comandas Activas
             </span>
-            <span className="p-1.5 bg-[#c62828]/10 text-[#c62828] rounded-lg">
+            <span className="p-1.5 bg-red-50 text-[#e4002b] rounded-xl">
               <IcFlame className="w-4 h-4" />
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <p className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f0e8]">
+            <p className="font-serif text-2xl sm:text-3xl font-black text-[#e4002b]">
               {data.pedidosNuevos + data.pedidosEnCocina}
             </p>
-            <span className="text-xs text-[#8a8078]">/ {data.pedidosHoy} hoy</span>
+            <span className="text-xs text-zinc-500 font-semibold">/ {data.pedidosHoy} hoy</span>
           </div>
-          <span className="text-[10px] text-[#c9a84c] block font-medium">
+          <span className="text-[10px] text-zinc-600 block font-semibold">
             {data.pedidosNuevos} en caja · {data.pedidosEnCocina} en horno
           </span>
         </div>
 
         {/* Métrica 3: Clientes Registrados */}
-        <div className="bg-[#141210] border border-white/[0.06] rounded-2xl p-4 sm:p-5 space-y-1.5 hover:border-[#c9a84c]/40 transition-colors">
+        <div className="bg-white border-2 border-zinc-100 rounded-3xl p-4 sm:p-5 space-y-1.5 hover:border-[#e4002b] transition-all shadow-md">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold text-[#8a8078] uppercase tracking-wider">
+            <span className="text-[10px] font-black text-zinc-500 uppercase tracking-wider">
               Clientes en Club
             </span>
-            <span className="p-1.5 bg-[#c9a84c]/10 text-[#c9a84c] rounded-lg">
+            <span className="p-1.5 bg-amber-50 text-[#ffb703] rounded-xl">
               <IcUsers className="w-4 h-4" />
             </span>
           </div>
-          <p className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f0e8]">
+          <p className="font-serif text-2xl sm:text-3xl font-black text-zinc-950">
             {data.totalClientes}
           </p>
-          <span className={`text-[10px] font-medium block ${data.alertasPendientes > 0 ? "text-[#e53935]" : "text-[#2e7d32]"}`}>
+          <span className={`text-[10px] font-bold block ${data.alertasPendientes > 0 ? "text-[#e4002b]" : "text-emerald-600"}`}>
             {data.alertasPendientes} alertas de inactividad
           </span>
         </div>
 
         {/* Métrica 4: Platos en Menú */}
-        <div className="bg-[#141210] border border-white/[0.06] rounded-2xl p-4 sm:p-5 space-y-1.5 hover:border-[#c9a84c]/40 transition-colors">
+        <div className="bg-white border-2 border-zinc-100 rounded-3xl p-4 sm:p-5 space-y-1.5 hover:border-[#e4002b] transition-all shadow-md">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold text-[#8a8078] uppercase tracking-wider">
+            <span className="text-[10px] font-black text-zinc-500 uppercase tracking-wider">
               Carta Digital
             </span>
-            <span className="p-1.5 bg-white/[0.04] text-[#f5f0e8] rounded-lg">
+            <span className="p-1.5 bg-zinc-100 text-zinc-700 rounded-xl">
               <IcBook className="w-4 h-4" />
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <p className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f0e8]">
+            <p className="font-serif text-2xl sm:text-3xl font-black text-zinc-950">
               {data.platosDisponibles}
             </p>
-            <span className="text-xs text-[#8a8078]">/ {data.totalPlatos}</span>
+            <span className="text-xs text-zinc-500 font-semibold">/ {data.totalPlatos}</span>
           </div>
-          <span className="text-[10px] text-[#2e7d32] block font-medium">
+          <span className="text-[10px] text-emerald-600 block font-bold">
             En {data.totalCategorias} categorías
           </span>
         </div>
 
         {/* Métrica 5: Estado de Inventario */}
-        <div className="bg-[#141210] border border-white/[0.06] rounded-2xl p-4 sm:p-5 space-y-1.5 hover:border-[#c9a84c]/40 transition-colors col-span-2 sm:col-span-1">
+        <div className="bg-white border-2 border-zinc-100 rounded-3xl p-4 sm:p-5 space-y-1.5 hover:border-[#e4002b] transition-all shadow-md col-span-2 sm:col-span-1">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold text-[#8a8078] uppercase tracking-wider">
+            <span className="text-[10px] font-black text-zinc-500 uppercase tracking-wider">
               Stock Insumos
             </span>
-            <span className="p-1.5 bg-[#d32f2f]/10 text-[#d32f2f] rounded-lg">
+            <span className="p-1.5 bg-red-50 text-[#e4002b] rounded-xl">
               <IcPackage className="w-4 h-4" />
             </span>
           </div>
-          <p className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f0e8]">
+          <p className="font-serif text-2xl sm:text-3xl font-black text-zinc-950">
             {data.totalInsumos}
           </p>
-          <span className={`text-[10px] font-medium block ${data.insumosBajoStock > 0 ? "text-[#d32f2f] font-bold" : "text-[#2e7d32]"}`}>
+          <span className={`text-[10px] font-bold block ${data.insumosBajoStock > 0 ? "text-[#e4002b] font-black" : "text-emerald-600"}`}>
             {data.insumosBajoStock > 0 ? `${data.insumosBajoStock} bajo mínimo` : "Niveles estables"}
           </span>
         </div>
@@ -162,19 +160,19 @@ export default async function AdminResumenPage() {
       {/* 3. Tablas y Alertas Operativas */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Columna Izquierda (2 cols): Últimas Comandas en Vivo */}
-        <div className="lg:col-span-2 bg-[#141210] border border-white/[0.06] rounded-3xl p-6 sm:p-7 space-y-4 shadow-xl">
-          <div className="flex items-center justify-between border-b border-white/[0.06] pb-4">
+        <div className="lg:col-span-2 bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-7 space-y-4 shadow-xl">
+          <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
             <div>
-              <h2 className="font-serif text-lg font-bold text-[#f5f0e8] flex items-center gap-2">
-                <IcClipboard className="w-4.5 h-4.5 text-[#c9a84c]" /> Actividad Reciente de Comandas
+              <h2 className="font-serif text-lg font-black text-zinc-950 flex items-center gap-2">
+                <IcClipboard className="w-4.5 h-4.5 text-[#e4002b]" /> Actividad Reciente de Comandas
               </h2>
-              <p className="text-xs text-[#8a8078] mt-0.5">
+              <p className="text-xs text-zinc-500 mt-0.5 font-medium">
                 Últimos pedidos registrados en el sistema en tiempo real.
               </p>
             </div>
             <Link
               href="/admin/pedidos"
-              className="text-xs text-[#c9a84c] hover:underline font-semibold flex items-center gap-1"
+              className="text-xs text-[#e4002b] hover:underline font-black flex items-center gap-1"
             >
               <span>Ver Comandas</span>
               <IcChevronRight className="w-3.5 h-3.5" />
@@ -184,7 +182,7 @@ export default async function AdminResumenPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-white/[0.06] text-[#8a8078] uppercase text-[10px] tracking-wider">
+                <tr className="border-b border-zinc-200 text-zinc-500 uppercase text-[10px] tracking-wider font-black">
                   <th className="pb-3 px-2">Comanda</th>
                   <th className="pb-3 px-2">Hora</th>
                   <th className="pb-3 px-2">Destino / Cliente</th>
@@ -192,40 +190,40 @@ export default async function AdminResumenPage() {
                   <th className="pb-3 px-2 text-right">Total</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody className="divide-y divide-zinc-100 font-medium">
                 {data.ultimosPedidos.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-[#8a8078]">
+                    <td colSpan={5} className="py-8 text-center text-zinc-500">
                       Sin comandas recientes registradas
                     </td>
                   </tr>
                 ) : (
                   data.ultimosPedidos.map((ped) => (
-                    <tr key={ped.id} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-3 px-2 font-mono font-bold text-[#c9a84c]">
+                    <tr key={ped.id} className="hover:bg-zinc-50 transition-colors">
+                      <td className="py-3 px-2 font-mono font-black text-[#e4002b]">
                         #{ped.id}
                       </td>
-                      <td className="py-3 px-2 text-[#8a8078]">
+                      <td className="py-3 px-2 text-zinc-500">
                         {new Date(ped.creadoEn).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" })}
                       </td>
-                      <td className="py-3 px-2 text-[#f5f0e8]">
-                        <span className="font-semibold">{formatMesa(ped.mesa)}</span>
+                      <td className="py-3 px-2 text-zinc-900">
+                        <span className="font-bold">{formatMesa(ped.mesa)}</span>
                         {ped.clienteNombre && (
-                          <span className="text-[#8a8078] text-[10px] block truncate max-w-[120px]">
+                          <span className="text-zinc-500 text-[10px] block truncate max-w-[120px]">
                             {ped.clienteNombre}
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-2">
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                          className={`text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
                             ped.estado === "recibido"
-                              ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                              ? "bg-blue-100 text-blue-800 border border-blue-200"
                               : ped.estado === "en_cocina"
-                              ? "bg-[#c62828]/20 text-[#e53935] border border-[#c62828]/30"
+                              ? "bg-amber-100 text-amber-800 border border-amber-200"
                               : ped.estado === "listo"
-                              ? "bg-[#c9a84c]/20 text-[#c9a84c] border border-[#c9a84c]/30"
-                              : "bg-[#2e7d32]/20 text-[#2e7d32] border border-[#2e7d32]/30"
+                              ? "bg-red-100 text-[#e4002b] border border-red-200"
+                              : "bg-emerald-100 text-emerald-800 border border-emerald-200"
                           }`}
                         >
                           {ped.estado === "recibido"
@@ -237,7 +235,7 @@ export default async function AdminResumenPage() {
                             : "Entregado"}
                         </span>
                       </td>
-                      <td className="py-3 px-2 text-right font-serif font-bold text-[#f5f0e8]">
+                      <td className="py-3 px-2 text-right font-serif font-black text-zinc-950">
                         ${Number(ped.total).toFixed(2)}
                       </td>
                     </tr>
@@ -249,27 +247,27 @@ export default async function AdminResumenPage() {
         </div>
 
         {/* Columna Derecha (1 col): Inactividad de Clientes & Alertas */}
-        <div className="bg-[#141210] border border-white/[0.06] rounded-3xl p-6 sm:p-7 space-y-4 shadow-xl flex flex-col justify-between">
+        <div className="bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-7 space-y-4 shadow-xl flex flex-col justify-between">
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-white/[0.06] pb-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
               <div>
-                <h2 className="font-serif text-lg font-bold text-[#f5f0e8] flex items-center gap-2">
-                  <IcAlertTriangle className="w-4.5 h-4.5 text-[#e53935]" /> Fidelización & Alertas
+                <h2 className="font-serif text-lg font-black text-zinc-950 flex items-center gap-2">
+                  <IcAlertTriangle className="w-4.5 h-4.5 text-[#e4002b]" /> Fidelización & Alertas
                 </h2>
-                <p className="text-xs text-[#8a8078] mt-0.5">
+                <p className="text-xs text-zinc-500 mt-0.5 font-medium">
                   Clientes que no han vuelto recientemente.
                 </p>
               </div>
               <Link
                 href="/admin/clientes"
-                className="text-xs text-[#c9a84c] hover:underline font-semibold"
+                className="text-xs text-[#e4002b] hover:underline font-black"
               >
                 Ver Club
               </Link>
             </div>
 
             {data.alertasUrgentes.length === 0 ? (
-              <div className="py-10 text-center text-[#8a8078] text-xs">
+              <div className="py-10 text-center text-zinc-500 text-xs font-medium">
                 Excelente. No hay clientes con alertas de inactividad pendientes.
               </div>
             ) : (
@@ -277,18 +275,18 @@ export default async function AdminResumenPage() {
                 {data.alertasUrgentes.map((alerta) => (
                   <div
                     key={alerta.id}
-                    className="p-3.5 rounded-2xl bg-black/40 border border-white/[0.05] space-y-2 hover:border-[#c9a84c]/30 transition-colors"
+                    className="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2 hover:border-[#e4002b] transition-all"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-xs text-[#f5f0e8]">
+                      <span className="font-bold text-xs text-zinc-900">
                         {alerta.clienteNombre}
                       </span>
-                      <span className="text-[10px] font-bold text-[#e53935] bg-[#e53935]/10 px-2 py-0.5 rounded-full border border-[#e53935]/20">
+                      <span className="text-[10px] font-black text-red-700 bg-red-100 px-2 py-0.5 rounded-full border border-red-200">
                         {alerta.diasSinVolver} días sin visita
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-[#8a8078] italic line-clamp-2">
+                    <p className="text-[11px] text-zinc-600 italic line-clamp-2 font-medium">
                       "{alerta.mensajeSugerido}"
                     </p>
 
@@ -298,7 +296,7 @@ export default async function AdminResumenPage() {
                           href={`https://wa.me/${alerta.clienteTelefono.replace(/\D/g, "")}?text=${encodeURIComponent(alerta.mensajeSugerido)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[11px] bg-[#2e7d32]/15 text-[#2e7d32] border border-[#2e7d32]/30 px-3 py-1 rounded-xl hover:bg-[#2e7d32]/30 transition-colors font-medium"
+                          className="inline-flex items-center gap-1.5 text-[11px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1 rounded-xl hover:bg-emerald-200 transition-colors font-bold"
                         >
                           <IcMessageCircle className="w-3.5 h-3.5" />
                           <span>Enviar Promo WhatsApp</span>
@@ -311,9 +309,9 @@ export default async function AdminResumenPage() {
             )}
           </div>
 
-          <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#8a8078]">
+          <div className="pt-4 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-600 font-semibold">
             <span>Calificación Promedio:</span>
-            <span className="text-[#c9a84c] font-bold font-mono">
+            <span className="text-[#e4002b] font-black font-mono text-sm">
               ★ {data.promedioResenas} ({data.totalResenas} opiniones)
             </span>
           </div>

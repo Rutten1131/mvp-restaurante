@@ -48,13 +48,13 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  // ── Paso 1: Datos básicos ──────────────────────────────────────────
+  // Paso 1: Datos básicos
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [email, setEmail] = useState("");
   const [cumpleanios, setCumpleanios] = useState("");
 
-  // ── Paso 2: Encuesta ───────────────────────────────────────────────
+  // Paso 2: Encuesta
   const [frecuencia, setFrecuencia] = useState("");
   const [platFavorito, setPlatFavorito] = useState("");
   const [comoNosConocio, setComoNosConocio] = useState("");
@@ -62,7 +62,7 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
   const [nosRecomendaria, setNosRecomendaria] = useState<"si" | "no" | "">("");
   const [sugerencias, setSugerencias] = useState("");
 
-  // ── Paso 3: Calificación ───────────────────────────────────────────
+  // Paso 3: Calificación
   const [comentario, setComentario] = useState("");
 
   const toggleOcasion = (o: string) =>
@@ -70,7 +70,6 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
       prev.includes(o) ? prev.filter((x) => x !== o) : [...prev, o]
     );
 
-  // ── Handlers ───────────────────────────────────────────────────────
   const handleStep1 = () => {
     if (!nombre.trim() || !telefono.trim()) {
       setError("Por favor ingresa tu Nombre y Teléfono/WhatsApp.");
@@ -100,24 +99,23 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
 
   const handleStep2 = () => {
     if (!frecuencia) {
-      setError("Por favor cuéntanos con qué frecuencia nos visitas.");
+      setError("Por favor indícanos con qué frecuencia nos visitas.");
       return;
     }
     setError(null);
     const fd = new FormData();
     fd.append("clienteId", String(clienteId));
     fd.append("frecuenciaVisita", frecuencia);
-    fd.append("platFavorito", platFavorito);
-    fd.append("comoNosConocio", comoNosConocio);
+    fd.append("platoFavorito", platFavorito);
+    fd.append("comoConocio", comoNosConocio);
     fd.append("ocasionVisita", ocasiones.join(", "));
-    fd.append("nosRecomendaria", nosRecomendaria === "no" ? "no" : "si");
+    fd.append("recomendaria", nosRecomendaria);
     fd.append("sugerencias", sugerencias);
 
     startTransition(async () => {
       const res = await guardarEncuestaAction(fd);
       if ("error" in res) {
-        // Continuamos de todas formas a calificación si hubo error de tabla secundaria
-        setStep(3);
+        setError(res.error);
       } else {
         setStep(3);
       }
@@ -148,37 +146,36 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
   };
 
   const inputCls =
-    "w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white placeholder-white/30 focus:border-[#c9a84c] focus:outline-none focus:ring-1 focus:ring-[#c9a84c]/30 transition-all text-sm";
+    "w-full bg-zinc-50 border-2 border-zinc-200 focus:border-[#e4002b] rounded-2xl px-4 py-3.5 text-zinc-900 placeholder-zinc-400 focus:outline-none transition-all text-sm font-semibold shadow-inner";
   const labelCls =
-    "block text-[11px] font-semibold uppercase tracking-wider text-[#c9a84c] mb-1.5";
+    "block text-xs font-black uppercase tracking-wider text-[#e4002b] mb-1.5";
 
   return (
-    <div className="min-h-screen bg-[#0a0908] flex flex-col items-center justify-start px-4 py-8 pb-20">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 flex flex-col items-center justify-start px-4 py-8 pb-20 font-sans">
       {/* Botón Volver al Menú */}
       <div className="w-full max-w-md flex items-center justify-between mb-4">
         <Link
           href="/app/menu"
-          className="inline-flex items-center gap-1.5 text-xs text-[#8a8078] hover:text-[#c9a84c] transition-colors py-1.5 px-3 rounded-xl bg-white/[0.03] border border-white/[0.06]"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-700 hover:text-[#e4002b] font-bold transition-colors py-1.5 px-3 rounded-xl bg-white border border-zinc-200 shadow-sm"
         >
           <span>←</span> Volver al Menú
         </Link>
-        <span className="text-[10px] text-[#8a8078] uppercase tracking-wider">Roma Loja</span>
+        <span className="text-[10px] text-zinc-500 font-black uppercase tracking-wider">Roma Loja</span>
       </div>
 
       {/* Header Marca con Logo Real */}
       <div className="text-center mb-6 max-w-md w-full flex flex-col items-center">
-        <div className="relative w-20 h-20 rounded-full overflow-hidden ring-4 ring-[#c9a84c]/40 shadow-2xl mb-3 bg-[#141210]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+        <div className="relative w-20 h-20 rounded-full overflow-hidden ring-4 ring-[#e4002b] shadow-xl mb-3 bg-white">
           <img
             src="/images/logo-roma.jpg"
             alt="Roma Restaurante Pizzería Logo"
             className="w-full h-full object-cover"
           />
         </div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f0e8] italic tracking-tight">
+        <h1 className="font-serif text-2xl sm:text-3xl font-black text-zinc-950 italic tracking-tight">
           Roma Restaurante Pizzería
         </h1>
-        <p className="text-xs text-[#8a8078] mt-1">Club de Fidelización & Experiencia</p>
+        <p className="text-xs text-zinc-600 font-semibold mt-1">Club de Fidelización & Experiencia</p>
       </div>
 
       {/* Progress */}
@@ -187,15 +184,15 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
           <div className="flex items-center justify-between mb-2">
             <div className="flex flex-col items-center gap-1">
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black border-2 transition-all ${
                   step >= 1
-                    ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0908]"
-                    : "border-white/20 text-white/30"
+                    ? "bg-[#e4002b] border-[#e4002b] text-white shadow-md"
+                    : "border-zinc-300 text-zinc-400 bg-white"
                 }`}
               >
                 {step > 1 ? "✓" : "1"}
               </div>
-              <span className={`text-[10px] ${step >= 1 ? "text-[#c9a84c]" : "text-white/20"}`}>
+              <span className={`text-xs font-bold ${step >= 1 ? "text-[#e4002b]" : "text-zinc-400"}`}>
                 Tus Datos
               </span>
             </div>
@@ -203,15 +200,15 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
             {modo === "promo_encuesta" && (
               <div className="flex flex-col items-center gap-1">
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black border-2 transition-all ${
                     step >= 2
-                      ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0908]"
-                      : "border-white/20 text-white/30"
+                      ? "bg-[#e4002b] border-[#e4002b] text-white shadow-md"
+                      : "border-zinc-300 text-zinc-400 bg-white"
                   }`}
                 >
                   {step > 2 ? "✓" : "2"}
                 </div>
-                <span className={`text-[10px] ${step >= 2 ? "text-[#c9a84c]" : "text-white/20"}`}>
+                <span className={`text-xs font-bold ${step >= 2 ? "text-[#e4002b]" : "text-zinc-400"}`}>
                   Encuesta
                 </span>
               </div>
@@ -219,15 +216,15 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
 
             <div className="flex flex-col items-center gap-1">
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black border-2 transition-all ${
                   step === 3
-                    ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0908]"
-                    : "border-white/20 text-white/30"
+                    ? "bg-[#e4002b] border-[#e4002b] text-white shadow-md"
+                    : "border-zinc-300 text-zinc-400 bg-white"
                 }`}
               >
                 {modo === "promo_encuesta" ? "3" : "2"}
               </div>
-              <span className={`text-[10px] ${step === 3 ? "text-[#c9a84c]" : "text-white/20"}`}>
+              <span className={`text-xs font-bold ${step === 3 ? "text-[#e4002b]" : "text-zinc-400"}`}>
                 Calificación
               </span>
             </div>
@@ -236,21 +233,21 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
       )}
 
       {/* Card Principal */}
-      <div className="w-full max-w-md bg-[#141210] border border-white/[0.08] rounded-3xl p-6 sm:p-7 shadow-2xl">
+      <div className="w-full max-w-md bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-8 shadow-2xl">
         {error && (
-          <div className="mb-5 bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-2xl px-4 py-3 flex items-center gap-2">
+          <div className="mb-5 bg-red-100 border-2 border-red-300 text-red-700 text-xs rounded-2xl px-4 py-3 flex items-center gap-2 font-bold">
             <span>⚠️</span> {error}
           </div>
         )}
 
-        {/* ── PASO 1 ── */}
+        {/* PASO 1 */}
         {step === 1 && (
           <div className="space-y-5">
             <div>
-              <h2 className="font-serif text-xl font-bold text-[#f5f0e8] italic">
+              <h2 className="font-serif text-2xl font-black text-zinc-950 italic">
                 ¡Bienvenido a Roma!
               </h2>
-              <p className="text-xs text-[#8a8078] mt-1">
+              <p className="text-xs text-zinc-600 mt-1 font-semibold">
                 Ingresa tus datos para registrarte en el Club de Fidelización.
               </p>
             </div>
@@ -284,48 +281,48 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
               <label className={labelCls}>¿Qué deseas hacer hoy? *</label>
               <div className="space-y-2.5">
                 <label
-                  className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all ${
+                  className={`flex items-start gap-3 p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                     modo === "promo_encuesta"
-                      ? "border-[#c9a84c] bg-[#c9a84c]/10 ring-1 ring-[#c9a84c]/40"
-                      : "border-white/10 bg-white/[0.02] hover:border-white/20"
+                      ? "border-[#e4002b] bg-red-50"
+                      : "border-zinc-200 bg-white hover:border-zinc-300"
                   }`}
                 >
                   <input
                     type="radio"
-                    className="mt-1 accent-[#c9a84c]"
+                    className="mt-1 accent-[#e4002b]"
                     name="modo"
                     checked={modo === "promo_encuesta"}
                     onChange={() => setModo("promo_encuesta")}
                   />
                   <div>
-                    <div className="flex items-center gap-1.5 font-bold text-sm text-[#f5f0e8]">
-                      <span>🎁</span> Responder Encuesta & Reclamar Promo Pizza
+                    <div className="flex items-center gap-1.5 font-black text-sm text-zinc-950">
+                      <span>🎁</span> Responder Encuesta & Reclamar Promo
                     </div>
-                    <p className="text-[11px] text-[#8a8078] mt-0.5 leading-relaxed">
+                    <p className="text-xs text-zinc-600 mt-0.5 leading-relaxed font-medium">
                       Responde unas preguntas breves de gustos, califícanos y recibe un cupón para 1 pizza gratis.
                     </p>
                   </div>
                 </label>
 
                 <label
-                  className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all ${
+                  className={`flex items-start gap-3 p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                     modo === "solo_calificar"
-                      ? "border-blue-500 bg-blue-500/10 ring-1 ring-blue-500/40"
-                      : "border-white/10 bg-white/[0.02] hover:border-white/20"
+                      ? "border-blue-600 bg-blue-50"
+                      : "border-zinc-200 bg-white hover:border-zinc-300"
                   }`}
                 >
                   <input
                     type="radio"
-                    className="mt-1 accent-blue-500"
+                    className="mt-1 accent-blue-600"
                     name="modo"
                     checked={modo === "solo_calificar"}
                     onChange={() => setModo("solo_calificar")}
                   />
                   <div>
-                    <div className="flex items-center gap-1.5 font-bold text-sm text-[#f5f0e8]">
+                    <div className="flex items-center gap-1.5 font-black text-sm text-zinc-950">
                       <span>⭐</span> Solo Calificar el Servicio (Rápido)
                     </div>
-                    <p className="text-[11px] text-[#8a8078] mt-0.5 leading-relaxed">
+                    <p className="text-xs text-zinc-600 mt-0.5 leading-relaxed font-medium">
                       Salta la encuesta y déjanos tu calificación y opinión directa sobre la atención de hoy.
                     </p>
                   </div>
@@ -336,24 +333,24 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
             <button
               onClick={handleStep1}
               disabled={isPending}
-              className="w-full py-4 bg-gradient-to-r from-[#c9a84c] to-[#e8c770] text-[#0a0908] font-bold text-sm rounded-2xl shadow-lg shadow-[#c9a84c]/20 hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wider"
+              className="w-full py-4 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-sm rounded-2xl shadow-[0_8px_25px_rgba(228,0,43,0.4)] hover:scale-[1.02] transition-all disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wider"
             >
               {isPending ? "Guardando datos..." : modo === "promo_encuesta" ? "Comenzar Encuesta →" : "Ir a Calificar →"}
             </button>
           </div>
         )}
 
-        {/* ── PASO 2 ── */}
+        {/* PASO 2 */}
         {step === 2 && modo === "promo_encuesta" && (
           <div className="space-y-5">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#c9a84c] bg-[#c9a84c]/10 px-2.5 py-1 rounded-md border border-[#c9a84c]/20">
+              <span className="text-[10px] font-black uppercase tracking-wider text-white bg-[#e4002b] px-3 py-1 rounded-full shadow-sm">
                 Paso 2 de 3 · Recolección de Datos
               </span>
-              <h2 className="font-serif text-xl font-bold text-[#f5f0e8] italic mt-2">
+              <h2 className="font-serif text-2xl font-black text-zinc-950 italic mt-2">
                 Queremos conocerte mejor
               </h2>
-              <p className="text-xs text-[#8a8078] mt-0.5">
+              <p className="text-xs text-zinc-600 mt-0.5 font-medium">
                 Tus respuestas nos ayudan a preparar las mejores recetas para ti.
               </p>
             </div>
@@ -364,20 +361,20 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
                 {FRECUENCIAS.map((f) => (
                   <label
                     key={f.value}
-                    className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                    className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${
                       frecuencia === f.value
-                        ? "border-[#c9a84c] bg-[#c9a84c]/10"
-                        : "border-white/10 hover:border-white/20"
+                        ? "border-[#e4002b] bg-red-50"
+                        : "border-zinc-200 hover:border-zinc-300"
                     }`}
                   >
                     <input
                       type="radio"
-                      className="accent-[#c9a84c]"
+                      className="accent-[#e4002b]"
                       value={f.value}
                       checked={frecuencia === f.value}
                       onChange={() => setFrecuencia(f.value)}
                     />
-                    <span className="text-xs text-[#f5f0e8]">{f.label}</span>
+                    <span className="text-xs font-bold text-zinc-900">{f.label}</span>
                   </label>
                 ))}
               </div>
@@ -403,7 +400,7 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
               >
                 <option value="">Selecciona una opción...</option>
                 {COMO_CONOCIO.map((c) => (
-                  <option key={c} value={c} className="bg-[#141210] text-white">
+                  <option key={c} value={c} className="bg-white text-zinc-900">
                     {c}
                   </option>
                 ))}
@@ -418,10 +415,10 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
                     key={o}
                     type="button"
                     onClick={() => toggleOcasion(o)}
-                    className={`text-xs px-3 py-1.5 rounded-xl border transition-all ${
+                    className={`text-xs px-3.5 py-2 rounded-xl border-2 transition-all font-bold ${
                       ocasiones.includes(o)
-                        ? "border-[#c9a84c] bg-[#c9a84c]/20 text-[#c9a84c] font-semibold"
-                        : "border-white/10 text-white/50 hover:border-white/30"
+                        ? "border-[#e4002b] bg-red-50 text-[#e4002b]"
+                        : "border-zinc-200 text-zinc-700 hover:border-zinc-300"
                     }`}
                   >
                     {o}
@@ -438,12 +435,12 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
                     key={v}
                     type="button"
                     onClick={() => setNosRecomendaria(v)}
-                    className={`flex-1 py-2.5 rounded-xl border text-xs font-bold transition-all ${
+                    className={`flex-1 py-3 rounded-2xl border-2 text-xs font-black transition-all ${
                       nosRecomendaria === v
                         ? v === "si"
-                          ? "border-emerald-500 bg-emerald-500/20 text-emerald-400"
-                          : "border-red-500 bg-red-500/20 text-red-400"
-                        : "border-white/10 text-white/40 hover:border-white/30"
+                          ? "border-emerald-500 bg-emerald-50 text-emerald-700 font-black"
+                          : "border-red-500 bg-red-50 text-red-700 font-black"
+                        : "border-zinc-200 text-zinc-700 hover:border-zinc-300"
                     }`}
                   >
                     {v === "si" ? "👍 Sí, por supuesto" : "👎 Por ahora no"}
@@ -455,14 +452,14 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
             <div className="flex gap-3 pt-2">
               <button
                 onClick={() => { setStep(1); setError(null); }}
-                className="flex-1 py-3.5 border border-white/10 text-white/60 rounded-2xl hover:border-white/30 transition-all text-xs font-semibold"
+                className="flex-1 py-3.5 border-2 border-zinc-200 text-zinc-700 rounded-2xl hover:bg-zinc-100 transition-all text-xs font-bold uppercase"
               >
                 ← Atrás
               </button>
               <button
                 onClick={handleStep2}
                 disabled={isPending}
-                className="flex-[2] py-3.5 bg-gradient-to-r from-[#c9a84c] to-[#e8c770] text-[#0a0908] font-bold text-xs rounded-2xl shadow-lg shadow-[#c9a84c]/20 hover:brightness-110 active:scale-95 transition-all uppercase tracking-wider disabled:opacity-50"
+                className="flex-[2] py-3.5 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-xs rounded-2xl shadow-[0_8px_25px_rgba(228,0,43,0.4)] hover:scale-[1.02] transition-all uppercase tracking-wider disabled:opacity-50"
               >
                 {isPending ? "Guardando..." : "Paso Final: Calificar →"}
               </button>
@@ -470,17 +467,17 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
           </div>
         )}
 
-        {/* ── PASO 3 ── */}
+        {/* PASO 3 */}
         {step === 3 && (
           <div className="space-y-5">
             <div className="text-center">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#c9a84c] bg-[#c9a84c]/10 px-2.5 py-1 rounded-md border border-[#c9a84c]/20">
+              <span className="text-[10px] font-black uppercase tracking-wider text-white bg-[#e4002b] px-3 py-1 rounded-full shadow-sm">
                 Calificación del Servicio
               </span>
-              <h2 className="font-serif text-xl font-bold text-[#f5f0e8] italic mt-2">
+              <h2 className="font-serif text-2xl font-black text-zinc-950 italic mt-2">
                 ¿Cómo calificarías tu experiencia hoy?
               </h2>
-              <p className="text-xs text-[#8a8078] mt-0.5">
+              <p className="text-xs text-zinc-600 mt-0.5 font-medium">
                 Toca las estrellas para calificar nuestro servicio y comida.
               </p>
             </div>
@@ -494,7 +491,7 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
                   onClick={() => setFinalRating(s)}
                   onMouseEnter={() => setHoverRating(s)}
                   onMouseLeave={() => setHoverRating(0)}
-                  className="text-4xl transition-all hover:scale-125 active:scale-110"
+                  className="text-4xl transition-all hover:scale-125 active:scale-110 drop-shadow-md"
                 >
                   {s <= (hoverRating || finalRating) ? "⭐" : "☆"}
                 </button>
@@ -502,7 +499,7 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
             </div>
 
             {(finalRating || hoverRating) > 0 && (
-              <p className="text-center text-xs text-[#c9a84c] font-bold uppercase tracking-wider">
+              <p className="text-center text-sm text-[#e4002b] font-black uppercase tracking-wider">
                 {["", "1 ⭐ · Necesitamos mejorar 😞", "2 ⭐ · Regular 😕", "3 ⭐ · Bueno 😐", "4 ⭐ · Muy Bueno 😊", "5 ⭐ · ¡Excelente servicio! 🤩"][
                   finalRating || hoverRating
                 ]}
@@ -510,18 +507,18 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
             )}
 
             {(finalRating || hoverRating) === 5 ? (
-              <div className="bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-2xl text-center space-y-1">
-                <p className="text-xs font-bold text-emerald-400">✨ ¡Nos alegra que te haya encantado!</p>
-                <p className="text-[11px] text-emerald-200/70">
+              <div className="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl text-center space-y-1">
+                <p className="text-xs font-black text-emerald-700">✨ ¡Nos alegra que te haya encantado!</p>
+                <p className="text-xs text-zinc-600 font-medium">
                   Al enviar te invitaremos a compartir estas 5 estrellas en Google Maps para apoyar al restaurante.
                 </p>
               </div>
             ) : (finalRating || hoverRating) > 0 ? (
-              <div className="bg-amber-500/10 border border-amber-500/20 p-3.5 rounded-2xl space-y-2">
-                <p className="text-xs font-bold text-amber-400">
+              <div className="bg-amber-50 border-2 border-amber-200 p-4 rounded-2xl space-y-2">
+                <p className="text-xs font-black text-amber-800">
                   💬 ¿Qué podemos mejorar para que tu próxima visita sea de 5 estrellas?
                 </p>
-                <p className="text-[11px] text-amber-200/70">
+                <p className="text-xs text-zinc-600 font-medium">
                   Tu opinión es privada y será enviada directamente a la administración para corregirlo de inmediato.
                 </p>
               </div>
@@ -548,14 +545,14 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
                   setStep(modo === "promo_encuesta" ? 2 : 1);
                   setError(null);
                 }}
-                className="flex-1 py-3.5 border border-white/10 text-white/60 rounded-2xl hover:border-white/30 transition-all text-xs font-semibold"
+                className="flex-1 py-3.5 border-2 border-zinc-200 text-zinc-700 rounded-2xl hover:bg-zinc-100 transition-all text-xs font-bold uppercase"
               >
                 ← Atrás
               </button>
               <button
                 onClick={handleStep3}
                 disabled={isPending || (!finalRating && !hoverRating)}
-                className="flex-[2] py-3.5 bg-gradient-to-r from-[#c9a84c] to-[#e8c770] text-[#0a0908] font-bold text-xs rounded-2xl shadow-lg shadow-[#c9a84c]/20 hover:brightness-110 active:scale-95 transition-all uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-[2] py-3.5 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-xs rounded-2xl shadow-[0_8px_25px_rgba(228,0,43,0.4)] hover:scale-[1.02] transition-all uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isPending
                   ? "Enviando..."
@@ -567,7 +564,7 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
           </div>
         )}
 
-        {/* ── DONE ── */}
+        {/* DONE */}
         {step === "done" && (
           <div className="text-center space-y-5 py-4">
             <div className="text-5xl animate-bounce">
@@ -575,12 +572,12 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
             </div>
 
             <div>
-              <h2 className="font-serif text-2xl font-bold text-[#f5f0e8] italic">
+              <h2 className="font-serif text-2xl font-black text-zinc-950 italic">
                 {finalRating === 5
                   ? "¡Muchísimas Gracias!"
                   : "¡Gracias por tu sinceridad!"}
               </h2>
-              <p className="text-xs text-[#8a8078] mt-2 leading-relaxed">
+              <p className="text-xs text-zinc-600 mt-2 leading-relaxed font-medium">
                 {finalRating === 5
                   ? "Tu calificación de 5 estrellas nos llena de orgullo. ¿Nos apoyarías publicándola en Google Maps?"
                   : "Tu retroalimentación fue registrada de forma confidencial. Nuestro equipo trabajará para darte una experiencia de 5 estrellas en tu próxima visita."}
@@ -588,12 +585,12 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
             </div>
 
             {modo === "promo_encuesta" && (
-              <div className="bg-gradient-to-br from-[#c9a84c]/20 to-[#c9a84c]/5 border-2 border-dashed border-[#c9a84c] rounded-2xl p-5 text-center shadow-lg">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#c9a84c] bg-[#0a0908] px-3 py-1 rounded-full border border-[#c9a84c]/30">
+              <div className="bg-amber-50 border-2 border-dashed border-[#ffb703] rounded-3xl p-5 text-center shadow-lg">
+                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-950 bg-[#ffb703] px-3 py-1 rounded-full shadow-sm">
                   Cupón Reclamado
                 </span>
-                <p className="text-2xl font-bold text-white mt-2">🍕 1 Pizza Gratis</p>
-                <p className="text-xs text-[#8a8078] mt-1">
+                <p className="text-2xl font-black text-zinc-950 mt-2">🍕 1 Pizza Gratis</p>
+                <p className="text-xs text-zinc-600 mt-1 font-semibold">
                   Muestra esta pantalla al personal de Roma al pagar o ordenar tu cuenta.
                 </p>
               </div>
@@ -604,7 +601,7 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
                 href={googleReviewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-blue-600 to-blue-500 text-white font-bold text-xs rounded-2xl shadow-xl shadow-blue-500/20 hover:brightness-110 active:scale-95 transition-all uppercase tracking-wider"
+                className="flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-blue-600 to-blue-500 text-white font-black text-xs rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition-all uppercase tracking-wider"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M21.35 11.1H12v2.82h5.35c-.47 2.48-2.68 4.25-5.35 4.25-3.3 0-5.97-2.67-5.97-5.97s2.67-5.97 5.97-5.97c1.47 0 2.8.53 3.83 1.4l2.1-2.1C16.29 4.13 14.26 3.2 12 3.2 7.16 3.2 3.2 7.16 3.2 12s3.96 8.8 8.8 8.8 8.4-3.26 8.4-8.4c0-.56-.06-1.1-.05-1.3z" />
@@ -616,7 +613,7 @@ export default function FidelizacionClient({ googleReviewUrl }: FidelizacionClie
             <div className="pt-2">
               <Link
                 href="/app/menu"
-                className="text-xs text-[#c9a84c] underline hover:text-[#e8c770] transition-colors"
+                className="text-xs font-black text-[#e4002b] underline hover:text-[#c70024] transition-colors"
               >
                 Volver a la Carta / Menú
               </Link>

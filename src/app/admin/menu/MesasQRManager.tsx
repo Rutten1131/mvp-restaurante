@@ -24,9 +24,6 @@ function IcCopy({ className }: { className?: string }) {
 function IcCheck({ className }: { className?: string }) {
   return <svg {...s} className={className}><polyline points="20 6 9 17 4 12"/></svg>;
 }
-function IcPrinter({ className }: { className?: string }) {
-  return <svg {...s} className={className}><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>;
-}
 
 export default function MesasQRManager({ initialTotalMesas }: MesasQRManagerProps) {
   const [totalMesas, setTotalMesas] = useState(initialTotalMesas || 12);
@@ -72,33 +69,33 @@ export default function MesasQRManager({ initialTotalMesas }: MesasQRManagerProp
   return (
     <div className="space-y-8">
       {/* 1. Panel de Configuración de Cantidad de Mesas */}
-      <div className="bg-[#141210] border border-white/[0.08] rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl relative overflow-hidden">
+      <div className="bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 bg-[#c9a84c]/10 text-[#c9a84c] rounded-lg">
+              <span className="p-1.5 bg-red-50 text-[#e4002b] rounded-xl">
                 <IcQrCode className="w-5 h-5" />
               </span>
-              <h2 className="font-serif text-xl font-bold text-[#f5f0e8]">
+              <h2 className="font-serif text-xl font-black text-zinc-950">
                 Configuración de Mesas & Códigos QR
               </h2>
             </div>
-            <p className="text-xs text-[#8a8078] max-w-xl">
+            <p className="text-xs text-zinc-600 max-w-xl font-medium">
               Configura cuántas mesas tiene el restaurante. Haz clic sobre cualquier mesa para abrir, probar o descargar su código QR oficial en alta definición.
             </p>
           </div>
 
           {/* Formulario de Cantidad de Mesas */}
-          <form onSubmit={handleGuardarTotal} className="flex flex-wrap items-center gap-3 bg-black/40 p-3 rounded-2xl border border-white/[0.06]">
+          <form onSubmit={handleGuardarTotal} className="flex flex-wrap items-center gap-3 bg-zinc-50 p-3 rounded-2xl border border-zinc-200">
             <div className="flex items-center gap-2">
-              <label htmlFor="inputTotalMesas" className="text-xs font-semibold text-[#c9a84c] whitespace-nowrap">
+              <label htmlFor="inputTotalMesas" className="text-xs font-black text-zinc-900 whitespace-nowrap">
                 Total de Mesas:
               </label>
-              <div className="flex items-center bg-[#0a0908] border border-white/[0.1] rounded-xl overflow-hidden">
+              <div className="flex items-center bg-white border-2 border-zinc-200 rounded-xl overflow-hidden shadow-sm">
                 <button
                   type="button"
                   onClick={() => setTotalMesas((prev) => Math.max(1, prev - 1))}
-                  className="px-3 py-2 text-white/70 hover:text-white hover:bg-white/10 text-sm font-bold transition-colors"
+                  className="px-3 py-2 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 text-sm font-black transition-colors"
                 >
                   -
                 </button>
@@ -109,12 +106,12 @@ export default function MesasQRManager({ initialTotalMesas }: MesasQRManagerProp
                   max={50}
                   value={totalMesas}
                   onChange={(e) => setTotalMesas(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-14 bg-transparent text-center text-sm font-bold text-white focus:outline-none"
+                  className="w-14 bg-transparent text-center text-sm font-black text-zinc-950 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setTotalMesas((prev) => Math.min(50, prev + 1))}
-                  className="px-3 py-2 text-white/70 hover:text-white hover:bg-white/10 text-sm font-bold transition-colors"
+                  className="px-3 py-2 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 text-sm font-black transition-colors"
                 >
                   +
                 </button>
@@ -124,7 +121,7 @@ export default function MesasQRManager({ initialTotalMesas }: MesasQRManagerProp
             <button
               type="submit"
               disabled={guardando}
-              className="px-4 py-2 bg-[#c9a84c] text-[#0a0908] font-bold text-xs rounded-xl hover:brightness-110 transition-all disabled:opacity-50"
+              className="px-4 py-2 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-xs rounded-xl shadow-md transition-all disabled:opacity-50"
             >
               {guardando ? "Guardando..." : "Guardar Mesas"}
             </button>
@@ -132,39 +129,36 @@ export default function MesasQRManager({ initialTotalMesas }: MesasQRManagerProp
         </div>
 
         {mensajeExito && (
-          <div className="p-3 rounded-xl bg-[#2e7d32]/20 border border-[#2e7d32]/40 text-[#2e7d32] text-xs font-semibold flex items-center gap-2 animate-fadeIn">
+          <div className="p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2 animate-fadeIn">
             <IcCheck className="w-4 h-4" />
             <span>{mensajeExito}</span>
           </div>
         )}
       </div>
 
-      {/* 2. Cuadrícula Limpia de Mesas (Sin los 12 QRs gigantes a la vista) */}
+      {/* 2. Cuadrícula Limpia de Mesas */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
         {arrayMesas.map((numMesa) => {
-          const mesaParam = String(numMesa);
-          const targetUrl = `${origin}/app/menu?mesa=${mesaParam}`;
-
           return (
             <div
               key={numMesa}
               onClick={() => setMesaSeleccionadaQR(numMesa)}
-              className="bg-[#141210] border border-white/[0.08] hover:border-[#c9a84c] rounded-3xl p-5 space-y-4 shadow-xl flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1"
+              className="bg-white border-2 border-zinc-100 hover:border-[#e4002b] rounded-3xl p-5 space-y-4 shadow-md flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1"
             >
               <div className="space-y-3 text-center">
-                <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
-                  <span className="font-serif text-sm font-bold text-[#f5f0e8] group-hover:text-[#c9a84c] transition-colors">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+                  <span className="font-serif text-sm font-black text-zinc-950 group-hover:text-[#e4002b] transition-colors">
                     Mesa {numMesa}
                   </span>
-                  <span className="w-2 h-2 rounded-full bg-[#c9a84c]/50 group-hover:bg-[#c9a84c]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                 </div>
 
                 {/* Ícono de QR minimalista */}
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-black/40 border border-white/[0.06] group-hover:border-[#c9a84c]/40 flex items-center justify-center text-[#c9a84c] transition-colors">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-zinc-50 border border-zinc-200 group-hover:border-red-200 flex items-center justify-center text-[#e4002b] transition-colors shadow-inner">
                   <IcQrCode className="w-7 h-7" />
                 </div>
 
-                <div className="text-[10px] font-mono text-[#8a8078] truncate">
+                <div className="text-[10px] font-mono text-zinc-500 truncate font-semibold">
                   /app/menu?mesa={numMesa}
                 </div>
               </div>
@@ -172,7 +166,7 @@ export default function MesasQRManager({ initialTotalMesas }: MesasQRManagerProp
               {/* Botón de acción */}
               <button
                 type="button"
-                className="w-full py-2 bg-white/[0.04] group-hover:bg-[#c9a84c] text-[#c9a84c] group-hover:text-[#0a0908] font-bold text-xs rounded-xl border border-[#c9a84c]/30 transition-all flex items-center justify-center gap-1.5"
+                className="w-full py-2 bg-zinc-50 group-hover:bg-[#e4002b] text-zinc-800 group-hover:text-white font-bold text-xs rounded-xl border border-zinc-200 group-hover:border-[#e4002b] transition-all flex items-center justify-center gap-1.5 shadow-sm"
               >
                 <IcQrCode className="w-3.5 h-3.5" />
                 <span>Ver Código QR</span>
@@ -184,28 +178,28 @@ export default function MesasQRManager({ initialTotalMesas }: MesasQRManagerProp
 
       {/* 3. MODAL / POPUP PARA VER Y DESCARGAR EL QR DE LA MESA SELECCIONADA */}
       {mesaSeleccionadaQR !== null && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#141210] border border-white/[0.12] rounded-3xl p-6 sm:p-8 max-w-sm w-full space-y-6 shadow-2xl animate-fadeIn relative">
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-8 max-w-sm w-full space-y-6 shadow-2xl animate-fadeIn relative text-zinc-900">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div>
-                <h3 className="font-serif text-lg font-bold text-[#f5f0e8]">
+                <h3 className="font-serif text-lg font-black text-zinc-950">
                   Código QR · Mesa {mesaSeleccionadaQR}
                 </h3>
-                <p className="text-xs text-[#8a8078]">
+                <p className="text-xs text-zinc-500 font-medium">
                   Roma Pizzería · Menú Digital
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setMesaSeleccionadaQR(null)}
-                className="text-[#8a8078] hover:text-white p-1 text-lg"
+                className="text-zinc-400 hover:text-zinc-800 p-1 text-lg"
               >
                 ✕
               </button>
             </div>
 
             {/* Código QR en grande */}
-            <div className="bg-white p-4 rounded-2xl flex items-center justify-center shadow-2xl aspect-square max-w-[240px] mx-auto">
+            <div className="bg-white p-4 rounded-2xl flex items-center justify-center shadow-lg border-2 border-zinc-200 aspect-square max-w-[240px] mx-auto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(`${origin}/app/menu?mesa=${mesaSeleccionadaQR}`)}`}
@@ -214,19 +208,19 @@ export default function MesasQRManager({ initialTotalMesas }: MesasQRManagerProp
               />
             </div>
 
-            <div className="text-[11px] font-mono text-[#c9a84c] bg-black/60 px-3 py-1.5 rounded-xl border border-white/5 truncate text-center">
+            <div className="text-[11px] font-mono font-bold text-[#e4002b] bg-zinc-50 px-3 py-1.5 rounded-xl border border-zinc-200 truncate text-center">
               {origin}/app/menu?mesa={mesaSeleccionadaQR}
             </div>
 
             {/* Acciones */}
-            <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
+            <div className="space-y-2.5 pt-2 border-t border-zinc-100">
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href={`https://api.qrserver.com/v1/create-qr-code/?size=1200x1200&data=${encodeURIComponent(`${origin}/app/menu?mesa=${mesaSeleccionadaQR}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   download={`QR_Mesa_${mesaSeleccionadaQR}_Roma.png`}
-                  className="py-2.5 bg-[#c9a84c] hover:brightness-110 text-[#0a0908] font-bold text-xs rounded-xl transition-all text-center flex items-center justify-center gap-1.5 shadow-md shadow-[#c9a84c]/20"
+                  className="py-2.5 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-xs rounded-xl transition-all text-center flex items-center justify-center gap-1.5 shadow-md"
                 >
                   <IcDownload className="w-3.5 h-3.5" />
                   <span>Descargar PNG</span>
@@ -236,7 +230,7 @@ export default function MesasQRManager({ initialTotalMesas }: MesasQRManagerProp
                   href={`${origin}/app/menu?mesa=${mesaSeleccionadaQR}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="py-2.5 bg-white/[0.06] hover:bg-white/[0.12] text-white font-semibold text-xs rounded-xl border border-white/[0.08] transition-all text-center flex items-center justify-center gap-1.5"
+                  className="py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold text-xs rounded-xl border border-zinc-300 transition-all text-center flex items-center justify-center gap-1.5"
                 >
                   <IcExternalLink className="w-3.5 h-3.5" />
                   <span>Probar Menú</span>
@@ -246,12 +240,12 @@ export default function MesasQRManager({ initialTotalMesas }: MesasQRManagerProp
               <button
                 type="button"
                 onClick={() => handleCopiarEnlace(mesaSeleccionadaQR, `${origin}/app/menu?mesa=${mesaSeleccionadaQR}`)}
-                className="w-full py-2 bg-black/40 hover:bg-black/80 text-[#8a8078] hover:text-white rounded-xl text-xs font-medium border border-white/[0.04] transition-all flex items-center justify-center gap-1.5"
+                className="w-full py-2 bg-zinc-50 hover:bg-zinc-100 text-zinc-700 hover:text-zinc-950 rounded-xl text-xs font-bold border border-zinc-200 transition-all flex items-center justify-center gap-1.5"
               >
                 {copiadoIdx === mesaSeleccionadaQR ? (
                   <>
-                    <IcCheck className="w-3.5 h-3.5 text-[#2e7d32]" />
-                    <span className="text-[#2e7d32] font-semibold">¡Enlace Copiado!</span>
+                    <IcCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-emerald-600 font-bold">¡Enlace Copiado!</span>
                   </>
                 ) : (
                   <>

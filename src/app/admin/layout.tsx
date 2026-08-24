@@ -13,7 +13,7 @@ export default async function AdminLayout({
 
   // Si no hay sesión (ej. página de login), solo renderizar el contenido
   if (!session) {
-    return <div className="min-h-screen bg-[#0a0908] text-[#f5f0e8]">{children}</div>;
+    return <div className="min-h-screen bg-zinc-50 text-zinc-900">{children}</div>;
   }
 
   const data = await getDashboardData();
@@ -27,7 +27,7 @@ export default async function AdminLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0908] text-[#f5f0e8] flex flex-col font-sans">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 flex flex-col font-sans">
       {/* Barra de Navegación Unificada Superior en todo /admin */}
       <AdminNavbar session={session} metrics={metrics} />
 

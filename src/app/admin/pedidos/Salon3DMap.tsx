@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { cambiarEstadoAction } from "./actions";
 import { emitirFacturaAction } from "../facturas/actions";
-import { generarClaveAccesoSRI } from "@/lib/sri/claveAcceso";
 import { formatMesa } from "@/lib/formatMesa";
 import {
   IconFlame,
@@ -100,43 +99,46 @@ export default function Salon3DMap({
     fd.append("estado", "oficial_sri");
 
     startTransition(async () => {
-      await emitirFacturaAction(fd);
-      setFacturaExito(true);
-      setTimeout(() => {
-        resetFactura();
-      }, 2000);
+      const res = await emitirFacturaAction(fd);
+      if (res && "success" in res && res.success) {
+        setFacturaExito(true);
+      } else {
+        alert("Error al emitir factura: " + ((res && "error" in res && res.error) || "Error desconocido"));
+      }
     });
   };
 
-  // Extraer número de mesa
-  const extraerNumeroMesa = (textoMesa?: string | null): number | null => {
-    if (!textoMesa) return null;
-    const match = textoMesa.match(/\d+/);
-    return match ? parseInt(match[0], 10) : null;
-  };
-
+  // Mapeo de pedidos activos a números de mesa
   const pedidosPorMesa = new Map<number, { nuevo?: PedidoSalon; enCocina?: PedidoSalon }>();
   const pedidosParaLlevar: PedidoSalon[] = [];
 
-  for (const p of pedidosNuevos) {
-    const num = extraerNumeroMesa(p.mesa);
-    if (num && num >= 1 && num <= totalMesas) {
-      const entry = pedidosPorMesa.get(num) || {};
-      entry.nuevo = p;
-      pedidosPorMesa.set(num, entry);
+  for (const ped of pedidosNuevos) {
+    const rawMesa = ped.mesa ? String(ped.mesa).toLowerCase() : "";
+    if (rawMesa.includes("llevar") || rawMesa.includes("delivery") || rawMesa === "barra" || rawMesa === "mostrador") {
+      pedidosParaLlevar.push(ped);
     } else {
-      pedidosParaLlevar.push(p);
+      const num = parseInt(rawMesa.replace(/\D/g, ""), 10);
+      if (!isNaN(num) && num >= 1 && num <= totalMesas) {
+        const actual = pedidosPorMesa.get(num) || {};
+        pedidosPorMesa.set(num, { ...actual, nuevo: ped });
+      } else {
+        pedidosParaLlevar.push(ped);
+      }
     }
   }
 
-  for (const p of pedidosEnCocina) {
-    const num = extraerNumeroMesa(p.mesa);
-    if (num && num >= 1 && num <= totalMesas) {
-      const entry = pedidosPorMesa.get(num) || {};
-      entry.enCocina = p;
-      pedidosPorMesa.set(num, entry);
+  for (const ped of pedidosEnCocina) {
+    const rawMesa = ped.mesa ? String(ped.mesa).toLowerCase() : "";
+    if (rawMesa.includes("llevar") || rawMesa.includes("delivery") || rawMesa === "barra" || rawMesa === "mostrador") {
+      pedidosParaLlevar.push(ped);
     } else {
-      pedidosParaLlevar.push(p);
+      const num = parseInt(rawMesa.replace(/\D/g, ""), 10);
+      if (!isNaN(num) && num >= 1 && num <= totalMesas) {
+        const actual = pedidosPorMesa.get(num) || {};
+        pedidosPorMesa.set(num, { ...actual, enCocina: ped });
+      } else {
+        pedidosParaLlevar.push(ped);
+      }
     }
   }
 
@@ -183,66 +185,66 @@ export default function Salon3DMap({
                 pedidoActivo ? "cursor-pointer" : ""
               } ${
                 tieneNuevo
-                  ? "bg-[#181f30] border-2 border-blue-500 shadow-xl shadow-blue-500/20 transform -translate-y-1"
+                  ? "bg-red-50 border-2 border-[#e4002b] shadow-xl shadow-red-500/20 transform -translate-y-1"
                   : tieneEnCocina
-                  ? "bg-[#211514] border border-red-500/60 shadow-lg shadow-red-950/30"
-                  : "bg-[#141210] border border-white/[0.06] hover:border-white/20"
+                  ? "bg-amber-50 border-2 border-[#ffb703] shadow-md"
+                  : "bg-white border-2 border-zinc-100 hover:border-zinc-300 shadow-sm"
               }`}
             >
               {/* Baliza si entra pedido nuevo */}
               {tieneNuevo && (
-                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-blue-500 text-white font-bold text-[9px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1 animate-bounce z-10">
+                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[#e4002b] text-white font-black text-[9px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1 animate-bounce z-10">
                   <IconZap className="w-2.5 h-2.5 fill-current" />
                   <span>Nuevo Pedido</span>
                 </div>
               )}
 
               {/* Cabecera de la mesa */}
-              <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
-                <span className={`font-serif text-sm font-bold ${
-                  tieneNuevo ? "text-blue-300" : "text-[#f5f0e8]"
+              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+                <span className={`font-serif text-sm font-black ${
+                  tieneNuevo ? "text-[#e4002b]" : "text-zinc-900"
                 }`}>
                   Mesa {numMesa}
                 </span>
 
                 {tieneNuevo ? (
-                  <span className="w-2 h-2 rounded-full bg-blue-400 animate-ping" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#e4002b] animate-ping" />
                 ) : tieneEnCocina ? (
-                  <span className="w-2 h-2 rounded-full bg-red-500" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#ffb703]" />
                 ) : (
-                  <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
+                  <span className="w-2 h-2 rounded-full bg-zinc-300" />
                 )}
               </div>
 
               {/* Centro de la mesa */}
               <div className="my-4 flex items-center justify-center">
                 <div
-                  className={`w-20 h-14 rounded-2xl flex flex-col items-center justify-center border transition-all ${
+                  className={`w-20 h-14 rounded-2xl flex flex-col items-center justify-center border-2 transition-all ${
                     tieneNuevo
-                      ? "bg-blue-950/60 border-blue-400 shadow-md shadow-blue-500/30"
+                      ? "bg-white border-[#e4002b] shadow-md shadow-red-500/10"
                       : tieneEnCocina
-                      ? "bg-red-950/50 border-red-500/40"
-                      : "bg-[#1c1815] border-white/[0.08]"
+                      ? "bg-white border-[#ffb703]"
+                      : "bg-zinc-50 border-zinc-200"
                   }`}
                 >
                   {tieneNuevo ? (
                     <div className="text-center">
-                      <span className="font-mono text-xs font-bold text-white block">
+                      <span className="font-mono text-xs font-black text-[#e4002b] block">
                         ${Number(info.nuevo!.total).toFixed(2)}
                       </span>
-                      <span className="text-[9px] text-blue-200 uppercase font-bold block">
+                      <span className="text-[9px] text-zinc-500 uppercase font-black block">
                         #{info.nuevo!.id}
                       </span>
                     </div>
                   ) : tieneEnCocina ? (
                     <div className="text-center">
-                      <IconFlame className="w-4 h-4 text-red-400 mx-auto animate-pulse" />
-                      <span className="text-[9px] text-red-300 font-mono font-bold block">
+                      <IconFlame className="w-4 h-4 text-[#ffb703] mx-auto animate-pulse" />
+                      <span className="text-[9px] text-zinc-700 font-mono font-bold block">
                         #{info.enCocina!.id}
                       </span>
                     </div>
                   ) : (
-                    <span className="font-mono text-[11px] text-white/30 font-bold">
+                    <span className="font-mono text-[11px] text-zinc-400 font-black">
                       · {numMesa} ·
                     </span>
                   )}
@@ -250,7 +252,7 @@ export default function Salon3DMap({
               </div>
 
               {/* Botón o Estado */}
-              <div className="pt-2 border-t border-white/[0.06]">
+              <div className="pt-2 border-t border-zinc-100">
                 {tieneNuevo ? (
                   <button
                     type="button"
@@ -258,17 +260,17 @@ export default function Salon3DMap({
                       e.stopPropagation();
                       setPedidoSeleccionado(info.nuevo!);
                     }}
-                    className="w-full py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] rounded-xl transition-all text-center flex items-center justify-center gap-1 uppercase tracking-wider"
+                    className="w-full py-1.5 bg-[#e4002b] hover:bg-[#c70024] text-white font-black text-[11px] rounded-xl transition-all text-center flex items-center justify-center gap-1 uppercase tracking-wider shadow-sm"
                   >
                     <span>Ver Pedido</span>
                     <span>→</span>
                   </button>
                 ) : tieneEnCocina ? (
-                  <div className="text-center text-[10px] text-red-300 font-medium py-0.5">
+                  <div className="text-center text-[10px] text-amber-700 font-bold py-0.5">
                     En Horno (#{info.enCocina!.id})
                   </div>
                 ) : (
-                  <div className="text-center text-[10px] text-[#8a8078] py-0.5">
+                  <div className="text-center text-[10px] text-zinc-400 font-semibold py-0.5">
                     Sin comanda
                   </div>
                 )}
@@ -288,40 +290,40 @@ export default function Salon3DMap({
               onClick={() => setPedidoSeleccionado(ped)}
               className={`relative p-4 rounded-3xl flex flex-col justify-between cursor-pointer transition-all ${
                 esNuevo
-                  ? "bg-[#1b2234] border-2 border-blue-500 shadow-xl shadow-blue-500/20 transform -translate-y-1"
-                  : "bg-[#251514] border border-red-500/60 shadow-lg shadow-red-950/40"
+                  ? "bg-red-50 border-2 border-[#e4002b] shadow-xl shadow-red-500/20 transform -translate-y-1"
+                  : "bg-amber-50 border-2 border-[#ffb703] shadow-md"
               }`}
             >
               {esNuevo && (
-                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-blue-500 text-white font-bold text-[9px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1 animate-bounce z-10">
+                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[#e4002b] text-white font-black text-[9px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1 animate-bounce z-10">
                   <IconZap className="w-2.5 h-2.5 fill-current" />
                   <span>{esDelivery ? "Delivery" : "Para Llevar"}</span>
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
-                <span className={`font-serif text-sm font-bold flex items-center gap-1.5 ${
-                  esNuevo ? "text-blue-300" : "text-white"
+              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+                <span className={`font-serif text-sm font-black flex items-center gap-1.5 ${
+                  esNuevo ? "text-[#e4002b]" : "text-zinc-900"
                 }`}>
                   <IconShoppingBag className="w-3.5 h-3.5" />
                   <span>{esDelivery ? "Delivery" : "Para Llevar"}</span>
                 </span>
-                <span className={`w-2 h-2 rounded-full ${esNuevo ? "bg-blue-400 animate-ping" : "bg-red-500"}`} />
+                <span className={`w-2.5 h-2.5 rounded-full ${esNuevo ? "bg-[#e4002b] animate-ping" : "bg-[#ffb703]"}`} />
               </div>
 
               <div className="my-3 text-center">
-                <span className="text-xs font-semibold text-white block truncate">
+                <span className="text-xs font-bold text-zinc-900 block truncate">
                   {ped.clienteNombre || "Cliente Mostrador"}
                 </span>
-                <span className="font-mono text-sm font-bold text-[#c9a84c] block mt-1">
+                <span className="font-mono text-sm font-black text-[#e4002b] block mt-1">
                   ${Number(ped.total).toFixed(2)}
                 </span>
               </div>
 
               <button
                 type="button"
-                className={`w-full py-1.5 text-white font-bold text-[11px] rounded-xl transition-all text-center uppercase tracking-wider ${
-                  esNuevo ? "bg-blue-600 hover:bg-blue-500 shadow-md" : "bg-red-950/40 text-red-300 border border-red-500/30"
+                className={`w-full py-1.5 text-white font-black text-[11px] rounded-xl transition-all text-center uppercase tracking-wider ${
+                  esNuevo ? "bg-[#e4002b] hover:bg-[#c70024] shadow-md" : "bg-[#ffb703] text-zinc-950 font-bold"
                 }`}
               >
                 {esNuevo ? "Ver Pedido →" : `En Horno (#${ped.id})`}
@@ -333,19 +335,19 @@ export default function Salon3DMap({
 
       {/* MODAL DE DETALLE DEL PEDIDO (AL HACER CLIC EN CUALQUIER MESA CON PEDIDO) */}
       {pedidoSeleccionado && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#141210] border border-white/[0.12] rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-6 shadow-2xl animate-fadeIn relative">
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white border-2 border-zinc-100 rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-6 shadow-2xl animate-fadeIn relative">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xl font-bold text-[#c9a84c]">
+                  <span className="font-mono text-xl font-black text-[#e4002b]">
                     Comanda #{pedidoSeleccionado.id}
                   </span>
-                  <span className="text-xs font-bold text-white bg-white/[0.08] px-3 py-0.5 rounded-lg border border-white/[0.1]">
+                  <span className="text-xs font-bold text-zinc-800 bg-zinc-100 px-3 py-0.5 rounded-lg border border-zinc-200">
                     {formatMesa(pedidoSeleccionado.mesa)}
                   </span>
                 </div>
-                <p className="text-xs text-[#8a8078] mt-1" suppressHydrationWarning>
+                <p className="text-xs text-zinc-500 mt-1 font-medium" suppressHydrationWarning>
                   {pedidoSeleccionado.clienteNombre ? `Cliente: ${pedidoSeleccionado.clienteNombre}` : "Pedido Roma"}
                 </p>
               </div>
@@ -353,7 +355,7 @@ export default function Salon3DMap({
               <button
                 type="button"
                 onClick={() => setPedidoSeleccionado(null)}
-                className="text-[#8a8078] hover:text-white p-1 text-lg rounded-lg transition-colors"
+                className="text-zinc-400 hover:text-zinc-800 p-1 text-lg rounded-lg transition-colors"
               >
                 ✕
               </button>
@@ -361,23 +363,23 @@ export default function Salon3DMap({
 
             {/* Detalle de Platos */}
             <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-              <span className="text-[10px] uppercase font-bold text-[#c9a84c] tracking-wider block">
+              <span className="text-[10px] uppercase font-black text-[#e4002b] tracking-wider block">
                 Platos de la Comanda:
               </span>
-              <div className="bg-black/50 p-4 rounded-2xl border border-white/[0.06] space-y-2.5">
+              <div className="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 space-y-2.5">
                 {pedidoSeleccionado.items.map((item) => (
-                  <div key={item.id} className="space-y-0.5 border-b border-white/[0.04] last:border-0 pb-2 last:pb-0">
+                  <div key={item.id} className="space-y-0.5 border-b border-zinc-200 last:border-0 pb-2 last:pb-0">
                     <div className="flex items-center justify-between text-xs sm:text-sm">
-                      <span className="text-[#f5f0e8] font-bold">
-                        <strong className="text-[#c9a84c] mr-1.5">{item.cantidad}x</strong>
+                      <span className="text-zinc-900 font-bold">
+                        <strong className="text-[#e4002b] mr-1.5">{item.cantidad}x</strong>
                         {item.platoNombre || "Plato Roma"}
                       </span>
-                      <span className="font-mono text-xs text-[#8a8078]">
+                      <span className="font-mono text-xs text-zinc-500 font-bold">
                         ${(Number(item.precioUnitario) * item.cantidad).toFixed(2)}
                       </span>
                     </div>
                     {item.notas && (
-                      <p className="text-[11px] text-amber-300/90 italic pl-5">
+                      <p className="text-[11px] text-amber-700 italic pl-5 font-medium">
                         Obs: {item.notas}
                       </p>
                     )}
@@ -387,9 +389,9 @@ export default function Salon3DMap({
             </div>
 
             {/* Total */}
-            <div className="flex items-center justify-between pt-3 border-t border-white/[0.08]">
-              <span className="text-xs text-[#8a8078] uppercase font-bold">Total a Cobrar</span>
-              <span className="font-serif text-2xl font-bold text-[#f5f0e8]">
+            <div className="flex items-center justify-between pt-3 border-t border-zinc-100">
+              <span className="text-xs text-zinc-500 uppercase font-black">Total a Cobrar</span>
+              <span className="font-serif text-2xl font-black text-[#e4002b]">
                 ${Number(pedidoSeleccionado.total).toFixed(2)}
               </span>
             </div>
@@ -401,15 +403,15 @@ export default function Salon3DMap({
                 <button
                   type="button"
                   onClick={() => setMostrarFactura(true)}
-                  className="w-full py-2.5 rounded-xl border border-[#c9a84c]/30 text-[#c9a84c] hover:bg-[#c9a84c]/10 text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+                  className="w-full py-2.5 rounded-xl border-2 border-[#e4002b] text-[#e4002b] hover:bg-red-50 text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                   Facturar Ahora
                 </button>
               )}
 
               {facturaExito && (
-                <div className="w-full py-3 rounded-xl bg-[#2e7d32]/15 border border-[#2e7d32]/30 text-[#2e7d32] text-xs font-bold text-center flex items-center justify-center gap-2">
+                <div className="w-full py-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold text-center flex items-center justify-center gap-2">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                   ¡Factura emitida con éxito!
                 </div>
@@ -417,10 +419,10 @@ export default function Salon3DMap({
 
               {/* Formulario de Facturación Rápida Inline */}
               {mostrarFactura && !facturaExito && (
-                <div className="bg-black/50 border border-[#c9a84c]/20 rounded-2xl p-4 space-y-3 animate-fadeIn">
+                <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 space-y-3 animate-fadeIn">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] uppercase font-bold text-[#c9a84c] tracking-wider">Datos de Facturación</span>
-                    <button type="button" onClick={() => setMostrarFactura(false)} className="text-[#8a8078] hover:text-white text-xs">✕</button>
+                    <span className="text-[11px] uppercase font-black text-[#e4002b] tracking-wider">Datos de Facturación</span>
+                    <button type="button" onClick={() => setMostrarFactura(false)} className="text-zinc-400 hover:text-zinc-800 text-xs">✕</button>
                   </div>
 
                   {/* Tipo Cliente */}
@@ -428,10 +430,10 @@ export default function Salon3DMap({
                     <button
                       type="button"
                       onClick={() => handleTipoClienteChange("consumidor_final")}
-                      className={`flex-1 py-2 rounded-lg text-[11px] font-bold transition-all ${
+                      className={`flex-1 py-2 rounded-xl text-[11px] font-black transition-all ${
                         tipoCliente === "consumidor_final"
-                          ? "bg-[#c9a84c] text-[#0a0908]"
-                          : "bg-white/[0.06] text-[#8a8078] hover:text-white"
+                          ? "bg-[#e4002b] text-white shadow-sm"
+                          : "bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100"
                       }`}
                     >
                       Consumidor Final
@@ -439,10 +441,10 @@ export default function Salon3DMap({
                     <button
                       type="button"
                       onClick={() => handleTipoClienteChange("con_datos")}
-                      className={`flex-1 py-2 rounded-lg text-[11px] font-bold transition-all ${
+                      className={`flex-1 py-2 rounded-xl text-[11px] font-black transition-all ${
                         tipoCliente === "con_datos"
-                          ? "bg-[#c9a84c] text-[#0a0908]"
-                          : "bg-white/[0.06] text-[#8a8078] hover:text-white"
+                          ? "bg-[#e4002b] text-white shadow-sm"
+                          : "bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100"
                       }`}
                     >
                       Con Datos
@@ -456,21 +458,21 @@ export default function Salon3DMap({
                         placeholder="CI / RUC"
                         value={identificacion}
                         onChange={(e) => setIdentificacion(e.target.value)}
-                        className="w-full bg-[#0a0908] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:border-[#c9a84c] focus:outline-none"
+                        className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:border-[#e4002b] focus:outline-none font-semibold"
                       />
                       <input
                         type="text"
                         placeholder="Nombre / Razón Social"
                         value={razonSocial}
                         onChange={(e) => setRazonSocial(e.target.value)}
-                        className="w-full bg-[#0a0908] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:border-[#c9a84c] focus:outline-none"
+                        className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:border-[#e4002b] focus:outline-none font-semibold"
                       />
                       <input
                         type="email"
                         placeholder="Email (opcional)"
                         value={emailFactura}
                         onChange={(e) => setEmailFactura(e.target.value)}
-                        className="w-full bg-[#0a0908] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:border-[#c9a84c] focus:outline-none"
+                        className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:border-[#e4002b] focus:outline-none font-semibold"
                       />
                     </div>
                   )}
@@ -479,7 +481,7 @@ export default function Salon3DMap({
                   <select
                     value={formaPago}
                     onChange={(e) => setFormaPago(e.target.value)}
-                    className="w-full bg-[#0a0908] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:border-[#c9a84c] focus:outline-none"
+                    className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:border-[#e4002b] focus:outline-none font-semibold"
                   >
                     <option value="01">💵 Efectivo</option>
                     <option value="16">💳 Tarjeta de Débito</option>
@@ -488,7 +490,7 @@ export default function Salon3DMap({
                   </select>
 
                   {/* Resumen rápido */}
-                  <div className="flex items-center justify-between text-[11px] text-[#8a8078] border-t border-white/[0.06] pt-2">
+                  <div className="flex items-center justify-between text-[11px] text-zinc-600 border-t border-zinc-200 pt-2 font-medium">
                     <span>Subtotal 15%: ${(Number(pedidoSeleccionado.total) / 1.15).toFixed(2)}</span>
                     <span>IVA 15%: ${(Number(pedidoSeleccionado.total) - Number(pedidoSeleccionado.total) / 1.15).toFixed(2)}</span>
                   </div>
@@ -497,7 +499,7 @@ export default function Salon3DMap({
                     type="button"
                     onClick={handleEmitirFactura}
                     disabled={isPending || (tipoCliente === "con_datos" && !identificacion)}
-                    className="w-full py-2.5 bg-gradient-to-r from-[#c9a84c] to-[#d4b85a] hover:brightness-110 text-[#0a0908] text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg shadow-[#c9a84c]/20 transition-all disabled:opacity-50"
+                    className="w-full py-3 bg-[#ffb703] hover:bg-[#ffa500] text-zinc-950 text-xs font-black uppercase tracking-wider rounded-xl shadow-md transition-all disabled:opacity-50"
                   >
                     {isPending ? "Emitiendo..." : "Emitir Factura SRI →"}
                   </button>
@@ -509,7 +511,7 @@ export default function Salon3DMap({
                   type="button"
                   onClick={() => handleCancelarPedido(pedidoSeleccionado.id)}
                   disabled={isPending}
-                  className="py-3 px-4 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50"
+                  className="py-3 px-4 rounded-2xl border-2 border-red-200 text-red-600 hover:bg-red-50 text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50"
                 >
                   Rechazar / Cancelar
                 </button>
@@ -519,7 +521,7 @@ export default function Salon3DMap({
                     type="button"
                     onClick={() => handleMandarCocina(pedidoSeleccionado.id)}
                     disabled={isPending}
-                    className="py-3 px-4 bg-gradient-to-r from-[#c62828] to-[#e53935] hover:brightness-110 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg shadow-red-950/40 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="py-3 px-4 bg-[#e4002b] hover:bg-[#c70024] text-white text-xs font-black uppercase tracking-wider rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 hover:scale-105"
                   >
                     <IconFlame className="w-4 h-4" />
                     <span>{isPending ? "Enviando..." : "Mandar a Cocina →"}</span>
@@ -528,7 +530,7 @@ export default function Salon3DMap({
                   <button
                     type="button"
                     onClick={() => { setPedidoSeleccionado(null); resetFactura(); }}
-                    className="py-3 px-4 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all"
+                    className="py-3 px-4 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold uppercase tracking-wider rounded-2xl transition-all"
                   >
                     Cerrar
                   </button>
